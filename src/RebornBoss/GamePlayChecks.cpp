@@ -753,5 +753,40 @@ void CheckGameplay()
         assert(shots30.Count() == count);
     }
 
+
+    // Rapid damage still applies, but cannot restart or interrupt the cast animation.
+    for (BossType type : {BossType::Lillian, BossType::Vivian, BossType::Eleanor})
+    {
+        GameBossMob casting(type);
+        BulletManager shots;
+        casting.UpdatePresentation(0.48F);
+        casting.Update(0.85F, shots, 240, 520);
+        assert(casting.m_pose == 3 && almostEqual(casting.m_poseSeconds, 0));
+        for (int i = 1; i <= 3; ++i)
+        {
+            casting.Update(0.1F, shots, 240, 520);
+            assert(casting.Damage(1) == 1);
+            assert(casting.m_pose == 3 && almostEqual(casting.m_poseSeconds, 0.1F * i));
+        }
+        assert(casting.Health() == 497 && casting.m_poseSeconds >= 0.27F);
+        casting.Update(0.07F, shots, 240, 520);
+        assert(casting.m_castSeconds == 0 && casting.m_pose != 3);
+    }
+    GameBossMob hurtBoss;
+    BulletManager hurtShots;
+    hurtBoss.UpdatePresentation(0.48F);
+    assert(hurtBoss.Damage(1) == 1 && hurtBoss.m_pose == 4);
+    for (int i = 1; i <= 3; ++i)
+    {
+        hurtBoss.Update(0.08F, hurtShots, 240, 520);
+        const float remaining = hurtBoss.m_hurtSeconds;
+        assert(hurtBoss.Damage(1) == 1);
+        assert(hurtBoss.m_pose == 4 && almostEqual(hurtBoss.m_poseSeconds, 0.08F * i));
+        assert(almostEqual(hurtBoss.m_hurtSeconds, remaining));
+    }
+    assert(hurtBoss.Health() == 496);
+    hurtBoss.Update(0.09F, hurtShots, 240, 520);
+    assert(hurtBoss.m_hurtSeconds == 0 && hurtBoss.m_pose != 4);
+
 }
 #endif

@@ -246,6 +246,9 @@ void GameResources::StopBgm()
 void GameResources::PlaySound(SoundId sound) const
 {
     const int handle = m_sounds[static_cast<size_t>(sound)];
+    // Each WAV has one buffer, so let an active effect finish instead of rewinding it.
+    if (g2_SoundIsPlaying(handle))
+        return;
     g2_SoundReset(handle);
     g2_SoundPlay(handle);
 }

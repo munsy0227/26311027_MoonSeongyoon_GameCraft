@@ -24,7 +24,7 @@ void GameBossMob::SetPose(int row)
 int GameBossMob::Damage(int damage)
 {
     const int applied = GameCharacter::Damage(damage);
-    if (applied > 0 && !m_defeating)
+    if (applied > 0 && !m_defeating && m_castSeconds <= 0.0F && m_hurtSeconds <= 0.0F)
     {
         m_hurtSeconds = 0.32F;
         SetPose(4);
@@ -128,17 +128,19 @@ void GameBossMob::Update(float seconds, BulletManager& bullets, float playerX, f
                                    2.0F * std::numbers::pi_v<float>);
             m_shotTimer += m_phaseTwo ? 1.15F : 0.28F;
         }
-        m_castSeconds = 0.36F;
-        if (m_hurtSeconds <= 0.0F)
+        // Finish the cast once; overlapping volleys and hits must not rewind its frames.
+        if (m_castSeconds <= 0.0F)
         {
+            m_castSeconds = 0.36F;
+            m_hurtSeconds = 0.0F;
             SetPose(3);
             m_poseSeconds = 0.0F;
         }
     }
-    if (m_hurtSeconds > 0.0F)
-        SetPose(4);
-    else if (m_castSeconds > 0.0F)
+    if (m_castSeconds > 0.0F)
         SetPose(3);
+    else if (m_hurtSeconds > 0.0F)
+        SetPose(4);
     else
         SetPose(std::cos(movement) < 0.0F ? 1 : 2);
 }

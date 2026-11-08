@@ -24,6 +24,7 @@ public:
     void Render(const GameResources& resources) const;
 
 private:
+    friend void CheckGameplay();
     void SetPose(int row);
     BossType m_type;
     double m_animationSeconds{};
