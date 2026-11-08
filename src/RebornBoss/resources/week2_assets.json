@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-01",
+  "date": "2026-11-08",
   "windows_verified": false,
   "catalog": [
     {
@@ -9,11 +9,11 @@
         128,
         144
       ],
-      "origin": "character_assets_v1",
+      "origin": "character_assets_v2",
       "runtime_variant": "images/characters/leon_animations.png",
       "applied": true,
       "status": "적용",
-      "sha256": "5390c74bc430a1283818a0ad29bbc4cdaa18f24c616771320790547cc4e4b966"
+      "sha256": "a3e0181b3c9446d93ce8a88b9b591330f0d27a5570893b31c7188b74e751df55"
     },
     {
       "id": "POR_LEON",
@@ -34,11 +34,11 @@
         256,
         128
       ],
-      "origin": "character_assets_v1",
+      "origin": "character_assets_v2",
       "runtime_variant": "images/characters/lillian_animations.png",
       "applied": true,
       "status": "적용",
-      "sha256": "6b861652543514cd7ee51b9b6d852e601da54ba3c99e1996be99c82c3a139326"
+      "sha256": "03b46eb1e2f37f997bdbc5306763e43cdea0db4e7dc6458aef9c3bbb69df18f0"
     },
     {
       "id": "POR_LILLIAN",
@@ -59,11 +59,11 @@
         256,
         128
       ],
-      "origin": "character_assets_v1",
+      "origin": "character_assets_v2",
       "runtime_variant": "images/characters/vivian_animations.png",
-      "applied": false,
-      "status": "편집 완료",
-      "sha256": "2dbcfba7a00562357213b27689b01c59d8d5bda9400011018f3e0ac46daa640e"
+      "applied": true,
+      "status": "적용",
+      "sha256": "d20d84f8a6ff2142658ce1a164806f6c41896e463a24d6d66827e9d839fed689"
     },
     {
       "id": "POR_VIVIAN",
@@ -73,8 +73,8 @@
         480
       ],
       "origin": "character_assets_v1",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "ca5a3f402744d652bb6cd140cbb8d736de1ecbbfd9704180baf0b7d9d90da15d"
     },
     {
@@ -84,11 +84,11 @@
         256,
         128
       ],
-      "origin": "character_assets_v1",
+      "origin": "character_assets_v2",
       "runtime_variant": "images/characters/eleanor_animations.png",
-      "applied": false,
-      "status": "편집 완료",
-      "sha256": "02b4865ced262f235df8bb4eaae0ff1428fed2cebb482307d982fdc08a42b424"
+      "applied": true,
+      "status": "적용",
+      "sha256": "5a19b5eb8f64ebc521e00ad616a2c9de34fe2158c5fd72d5ce5aa3b8a8ac6e9c"
     },
     {
       "id": "POR_ELEANOR",
@@ -98,8 +98,8 @@
         480
       ],
       "origin": "character_assets_v1",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "25ea39aa04a61b7f536d786128860a922d049fabcc40a0edee4737c5a450be82"
     },
     {
@@ -131,8 +131,8 @@
       "transparent": false,
       "origin": "OpenAI built-in image_gen",
       "source": "art_sources/week2/generated/stage02_lake.png",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "5f941108ccad8327558acc17a5e48078fa5ce7dd16debe44c1cc66462a068a31",
       "source_sha256": "89ffde7145e0e9a6c0e5f73b05dc3380985dc9fb3fd171c9ad239cf6eb8cd2d1"
     },
@@ -148,8 +148,8 @@
       "transparent": false,
       "origin": "OpenAI built-in image_gen",
       "source": "art_sources/week2/generated/stage03_shrine.png",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "0cadee4e5cfeef9a0a8ef0ec901b5980bdfb48f562414d83c68371090aff0e30",
       "source_sha256": "43674d8d1c2eebe3a20f3e17dc02e39fc8da8fc85a6674526008427620586caf"
     },
@@ -182,8 +182,8 @@
       "transparent": false,
       "origin": "OpenAI built-in image_gen",
       "source": "art_sources/week2/generated/ending_background.png",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "33adbb5bde194ff0efcbf49148e387035bb65a4e67985f46270979473b45efed",
       "source_sha256": "ea5c84577ece8251d8cefda67b59d0003172a5cc5e06c328cfcaf27d3e17f22d"
     },
@@ -310,8 +310,8 @@
       "transparent": true,
       "origin": "OpenAI built-in image_gen",
       "source": "art_sources/week2/generated/enemy_needle.png",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "d871959354f2119f8eeaee429d01271efea3e3597a22991d9a0af82cd8d5415a",
       "source_sha256": "be111f7c034e317f6ccff8a69490920827a6a00f85d504ebb963e48ad8f79ef5"
     },
@@ -579,8 +579,8 @@
       "origin": "Original authored MIDI score rendered with FluidSynth / MS Basic",
       "source": "art_sources/audio/midi/stage02_lake.mid",
       "audio_manifest": "art_sources/audio/manifest.json",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "1cbef561ff9aeb32a140e00ea613140dfcd7fc291563466d911e3a23952c93f5",
       "source_sha256": "e5141c16313ce2021c24d458b940dbe1b21551dad4b92be17fa1a064738c29e2"
     },
@@ -591,8 +591,8 @@
       "origin": "Original authored MIDI score rendered with FluidSynth / MS Basic",
       "source": "art_sources/audio/midi/stage03_shrine.mid",
       "audio_manifest": "art_sources/audio/manifest.json",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "76628e78281bef6f9519e7cef4cb33142c7b020cbcacbc4bef08248f2056900d",
       "source_sha256": "a32c6cc51390826fdc2be4102cdff153df7cff079f22f4b51e597d4cc36f04a8"
     },
@@ -615,8 +615,8 @@
       "origin": "Original authored MIDI score rendered with FluidSynth / MS Basic",
       "source": "art_sources/audio/midi/ending.mid",
       "audio_manifest": "art_sources/audio/manifest.json",
-      "applied": false,
-      "status": "편집 완료",
+      "applied": true,
+      "status": "적용",
       "sha256": "2799e0c8f8bb568c166a69b22697b9d70835533ff547b9cd3b73d5357d7a8131",
       "source_sha256": "af62e375797827014529c09538f9d980f689516233d62d137c91827f6393e991"
     },

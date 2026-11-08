@@ -38,7 +38,7 @@ void BulletManager::Add(GameBullet bullet)
 }
 
 void BulletManager::AddAimedFan(float x, float y, float targetX, float targetY,
-                                int count, float stepDegrees, float speed)
+                                int count, float stepDegrees, float speed, bool needle)
 {
     const float dx = targetX - x;
     const float dy = targetY - y;
@@ -50,7 +50,9 @@ void BulletManager::AddAimedFan(float x, float y, float targetX, float targetY,
     for (int i = 0; i < count; ++i)
     {
         const float angle = direction + (i - (count - 1) * 0.5F) * step;
-        Add({x, y, std::sin(angle) * speed, std::cos(angle) * speed, BulletTeam::Enemy});
+        GameBullet bullet{x, y, std::sin(angle) * speed, std::cos(angle) * speed, BulletTeam::Enemy};
+        bullet.needle = needle;
+        Add(bullet);
     }
 }
 
@@ -74,8 +76,8 @@ void BulletManager::Render(const GameResources& resources) const
             resources.DrawRotated(ImageId::PlayerShot, bullet.x, bullet.y, 12, 24,
                                   bullet.HeadingRadians(), GameBullet::RenderScale);
         else
-            resources.DrawRotated(bullet.orb ? ImageId::EnemyOrb : ImageId::EnemyPetal,
-                                  bullet.x, bullet.y, 16, bullet.orb ? 16 : 24,
+            resources.DrawRotated(bullet.orb ? ImageId::EnemyOrb : bullet.needle ? ImageId::EnemyNeedle : ImageId::EnemyPetal,
+                                  bullet.x, bullet.y, bullet.needle ? 12 : 16, bullet.orb ? 16 : 24,
                                   bullet.HeadingRadians(), GameBullet::RenderScale);
     }
 }

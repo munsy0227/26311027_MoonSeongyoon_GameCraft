@@ -17,7 +17,7 @@ public:
 
 private:
     friend void CheckGameplay();
-    enum class StagePhase { Intro, Waves, BossIntro, Boss, Finished };
+    enum class StagePhase { Intro, Waves, BossIntro, Boss, BossDefeat, ClearDialogue, Ending, Finished };
     enum Event : unsigned { Shot = 1, Hit = 2, EnemyDown = 4, Bomb = 8, ItemCollected = 16 };
     enum class PickupType { Score, Power, Health, Bomb };
     struct Pickup { float x; float y; PickupType type; float age{}; bool attracted{}; };
@@ -28,6 +28,7 @@ private:
               bool shooting, bool bombPressed = false);
     void Step(float seconds, float directionX, float directionY, bool slow, bool shooting);
     void Collide();
+    void UpdatePresentation(float seconds);
     void DropLoot(float x, float y, int roll);
     void UpdatePickups(float seconds);
     void Finish(bool cleared);
@@ -48,6 +49,8 @@ private:
     float m_hitEffectSeconds{};
     float m_bombEffectSeconds{};
     float m_fastDialogueSeconds{};
+    float m_clearSeconds{};
+    int m_stage{1};
     int m_spawnCount{};
     int m_score{};
     int m_selected{};
@@ -55,5 +58,7 @@ private:
     unsigned m_events{};
     bool m_paused{};
     bool m_cleared{};
+    bool m_clearCommitted{};
+    bool m_saveFailed{};
     bool m_dialogueReady{};
 };

@@ -6,12 +6,15 @@
 #include "GraphicEngine.h"
 #include "GameScene.h"
 #include "GameResources.h"
+#include "GameProgress.h"
 
 struct StageResult
 {
     bool cleared{};
     int score{};
     float elapsedSeconds{};
+    int stage{1};
+    bool saveFailed{};
 };
 
 class App
@@ -26,6 +29,10 @@ public:
     int Run();
     void ChangeScene(GAME_PHASE nextScene);
     float DeltaSeconds() const;
+    int SelectedStage() const { return m_selectedStage; }
+    int UnlockedStage() const { return m_progress.UnlockedStage(); }
+    bool SelectStage(int stage);
+    bool CompleteStage(int stage);
     GameResources& Resources() { return m_resources; }
     const StageResult& Result() const { return m_result; }
     void SetResult(StageResult result) { m_result = result; }
@@ -39,6 +46,8 @@ private:
     std::vector<std::unique_ptr<GameScene>> m_sceneList;
     GameScene* m_pGameScene{};
     StageResult m_result{};
+    GameProgress m_progress;
+    int m_selectedStage{1};
     int m_loopError{};
     bool m_graphicsReady{};
     bool m_sceneChanged{};

@@ -6,10 +6,11 @@ enum class ImageId
 {
     Title, Forest, LeonPortrait, LillianPortrait,
     Leon, PatrolFairy, PlayerShot, Lock, Hitbox, Lillian, EnemyPetal, EnemyOrb,
-    Life, Bomb, Explosion, PlayerHit, BombEffect, White, LeonArt, LillianArt, VivianArt, EleanorArt, TitleAtmosphere, MistFamiliar, BarrierGuardian, Count
+    Life, Bomb, Explosion, PlayerHit, BombEffect, White, LeonArt, LillianArt, VivianArt, EleanorArt, TitleAtmosphere, MistFamiliar, BarrierGuardian,
+    Lake, Shrine, Ending, Vivian, Eleanor, VivianPortrait, EleanorPortrait, EnemyNeedle, Count
 };
 
-enum class SoundId { Menu, Forest, Shot, MenuMove, MenuConfirm, Boss, Hit, EnemyDown, Bomb, Clear, Fail, Count };
+enum class SoundId { Menu, Forest, Shot, MenuMove, MenuConfirm, Boss, Hit, EnemyDown, Bomb, Clear, Fail, Lake, Shrine, Ending, Count };
 enum class FontStyle { Title, Heading, Body, Caption, Count };
 
 namespace UIColor
@@ -36,8 +37,10 @@ public:
                      float angleRadians, float scale = 1.0F) const;
     static float ForestScrollOffset(float combatSeconds);
     void DrawScrollingForest(float combatSeconds) const;
+    void DrawScrollingBackground(ImageId image, float combatSeconds) const;
     void Rect(float x, float y, float width, float height, DWORD color) const;
     void PlayBgm(SoundId sound);
+    void StopBgm();
     void PlaySound(SoundId sound) const;
     int Font(FontStyle style = FontStyle::Body) const { return m_fonts[static_cast<size_t>(style)]; }
 

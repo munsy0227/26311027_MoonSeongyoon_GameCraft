@@ -22,6 +22,7 @@ void CheckGameplay()
     const auto almostEqual = [](float a, float b) { return std::abs(a - b) < 0.001F; };
     const auto waves = [](ScenePlay& scene)
     {
+        scene.m_stage = 1;
         scene.Reset();
         scene.m_stagePhase = ScenePlay::StagePhase::Waves;
     };
@@ -49,10 +50,9 @@ void CheckGameplay()
     assert(almostEqual(GameResources::ForestScrollOffset(20.99F), 503.76F));
     assert(almostEqual(GameResources::ForestScrollOffset(21.01F), 0.24F));
 
-    static_assert(GameBossMob::RenderSize > GamePlayer::RenderHeight);
-    static_assert(GameBossMob::RenderSize > GamePlayer::RenderWidth);
-    assert(GamePlayer::RenderWidth > GameMob(240, MobType::Guardian).RenderSize());
-    assert(GamePlayer::RenderHeight > GameMob(240, MobType::Patrol).RenderSize());
+    assert(GameBossMob{}.DisplaySize() > GameBossMob::Radius * 2);
+    assert(GamePlayer::RenderWidth > GamePlayer::Radius * 2);
+    assert(GamePlayer::RenderHeight > GamePlayer::Radius * 2);
     assert(GamePlayer::ShotOffset > GamePlayer::RenderHeight * 0.5F);
     assert(GameBullet::CullMargin >= std::hypot(16.0F, 24.0F) * GameBullet::RenderScale * 0.5F);
     for (const auto [vx, vy] : {std::pair{0.0F, -100.0F}, std::pair{100.0F, 0.0F},
@@ -96,11 +96,13 @@ void CheckGameplay()
     reverse.Update(0.1F, -1, 0, false, false);
     assert(reverse.X() < reverseX);
     slow.Update(1000, -1, -1, false, false);
-    assert(almostEqual(slow.X(), 32) && almostEqual(slow.Y(), 48));
+    assert(almostEqual(slow.X(), GamePlayer::RenderWidth * 0.5F)
+        && almostEqual(slow.Y(), GamePlayer::RenderHeight * 0.5F));
     slow.Update(1000, 1, 1, false, false);
-    assert(almostEqual(slow.X(), 448) && almostEqual(slow.Y(), 552));
+    assert(almostEqual(slow.X(), 480 - GamePlayer::RenderWidth * 0.5F)
+        && almostEqual(slow.Y(), 600 - GamePlayer::RenderHeight * 0.5F));
     slow.Update(0.01F, -1, 0, false, false);
-    assert(slow.X() < 448.0F);
+    assert(slow.X() < 480 - GamePlayer::RenderWidth * 0.5F);
     GamePlayer stocked;
     assert(stocked.Health() == 3 && stocked.Bombs() == 3 && stocked.Power() == 0);
     assert(stocked.Heal() && stocked.Heal() && !stocked.Heal());
@@ -610,7 +612,7 @@ void CheckGameplay()
     scene.m_bullets.Add({scene.m_boss.X(), scene.m_boss.Y(), 0});
     scene.m_bullets.Add(enemyBullet(scene.m_player.X(), scene.m_player.Y()));
     scene.Collide();
-    assert(scene.m_stagePhase == ScenePlay::StagePhase::Finished && scene.m_cleared);
+    assert(scene.m_stagePhase == ScenePlay::StagePhase::BossDefeat && scene.m_cleared);
     assert(scene.m_player.Dead() && scene.m_boss.Dead() && !scene.m_boss.PhaseTwo());
     assert(scene.m_score == 5000);
     scene.Collide();
@@ -644,5 +646,112 @@ void CheckGameplay()
     assert(!scene.m_paused && !scene.m_cleared);
     scene.Tick(10, 1, 0, true, true, true);
     assert(scene.m_elapsedSeconds == 0 && scene.m_bullets.Count() == 0);
+
+    // 스테이지별 적 구성, 처치 후 대사와 최종 엔딩을 실제 전이로 확인한다.
+    const auto advanceAll = [](ScenePlay& play)
+    {
+        const int count = play.DialogueCount();
+        assert(count > 0);
+        for (int i = 0; i < count; ++i)
+        {
+            assert(play.m_dialogueIndex == i);
+            play.UpdateDialogue(0.01F, false, false, false);
+            assert(play.UpdateDialogue(0.01F, true, true, false));
+        }
+    };
+    for (int stage = 1; stage <= 3; ++stage)
+    {
+        scene.m_stage = stage;
+        scene.Reset();
+        assert(scene.DialogueCount() == 8);
+        advanceAll(scene);
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::Waves);
+        scene.Tick(0.76F, 0, 0, false, false);
+        assert(scene.m_mobs.size() == 1);
+        assert(scene.m_mobs[0].Type() == GetStageDefinition(stage).spawns[0].type);
+        scene.m_waveSeconds = 89.99F;
+        scene.Tick(0.02F, 0, 0, false, false);
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::BossIntro && scene.DialogueCount() == 14);
+        advanceAll(scene);
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::Boss);
+        scene.m_boss.Damage(500);
+        scene.Collide();
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::BossDefeat && scene.m_cleared);
+        assert(scene.m_score == 5000 && scene.DialogueCount() == 0);
+        assert(scene.m_bullets.Count() == 0 && scene.m_mobs.empty());
+        scene.m_pickups.push_back({400, 200, ScenePlay::PickupType::Power});
+        const float clearTime = scene.m_elapsedSeconds;
+        scene.Tick(30, 1, 1, false, true, true);
+        assert(almostEqual(scene.m_elapsedSeconds, clearTime));
+        assert(scene.m_pickups.back().age == 0 && scene.m_player.Bombs() == 3);
+        scene.m_paused = true;
+        scene.UpdatePresentation(30);
+        assert(scene.m_clearSeconds == 0);
+        scene.m_paused = false;
+        scene.UpdatePresentation(1.99F);
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::BossDefeat);
+        scene.UpdatePresentation(0.02F);
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::ClearDialogue && scene.DialogueCount() == 6);
+        assert(!scene.UpdateDialogue(0.01F, true, true, false));
+        scene.Collide();
+        scene.Tick(30, 1, 0, false, true, true);
+        assert(scene.m_score == 5000 && almostEqual(scene.m_elapsedSeconds, clearTime));
+        assert(scene.m_pickups.back().age == 0 && scene.m_player.Bombs() == 3);
+        advanceAll(scene);
+        if (stage == 3)
+        {
+            assert(scene.m_stagePhase == ScenePlay::StagePhase::Ending && scene.DialogueCount() == 8);
+            assert(!scene.UpdateDialogue(0.01F, true, true, false));
+            advanceAll(scene);
+        }
+        assert(scene.m_stagePhase == ScenePlay::StagePhase::Finished && scene.m_cleared);
+        assert(scene.m_score == 5000 && almostEqual(scene.m_elapsedSeconds, clearTime));
+        scene.Reset();
+        assert(scene.m_stage == stage && scene.m_stagePhase == ScenePlay::StagePhase::Intro);
+        assert(scene.m_score == 0 && scene.m_elapsedSeconds == 0 && !scene.m_clearCommitted && !scene.m_saveFailed);
+        assert(scene.m_player.Health() == 3 && scene.m_player.Bombs() == 3 && scene.m_player.PowerPoints() == 0);
+    }
+
+    for (BossType type : {BossType::Vivian, BossType::Eleanor})
+    {
+        GameBossMob first(type);
+        GameBossMob second(type);
+        BulletManager shots30;
+        BulletManager shots60;
+        for (int i = 0; i < 90; ++i) first.Update(1.0F / 30, shots30, 96, 520);
+        for (int i = 0; i < 180; ++i) second.Update(1.0F / 60, shots60, 96, 520);
+        assert(shots30.Count() > 0 && shots30.Count() == shots60.Count());
+        assert(almostEqual(first.X(), second.X()) && almostEqual(first.Y(), second.Y()));
+        for (const auto& shot : shots30.Bullets())
+        {
+            assert(hasSpeed(shot, type == BossType::Vivian ? 155.0F : 125.0F));
+            assert(shot.needle && !shot.orb);
+        }
+        first.Damage(250);
+        assert(first.AdvancePhase(shots30) && first.PhaseTwo());
+        assert(shots30.Count() == 0 && !first.AdvancePhase(shots30));
+        first.Update(1.0F, shots30, 384, 520);
+        assert(shots30.Count() == (type == BossType::Vivian ? 10 : 29));
+        for (const auto& shot : shots30.Bullets())
+        {
+            assert(hasSpeed(shot, type == BossType::Vivian ? 145.0F : 125.0F));
+            if (type == BossType::Vivian)
+                assert(shot.needle);
+            else
+            {
+                // The initial ring leaves a contiguous passage around the downward axis.
+                const float angle = std::atan2(shot.velocityX, shot.velocityY);
+                assert(std::abs(angle) >= 39.9F * std::numbers::pi_v<float> / 180.0F);
+            }
+        }
+        const auto count = shots30.Count();
+        first.Damage(250);
+        first.BeginDefeat();
+        assert(first.Dead() && !first.AdvancePhase(shots30));
+        first.Update(10, shots30, 240, 520);
+        first.UpdatePresentation(2);
+        assert(shots30.Count() == count);
+    }
+
 }
 #endif

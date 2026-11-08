@@ -10,6 +10,7 @@
 
 #ifndef NDEBUG
 void CheckGameplay();
+void CheckProgress(App& app);
 #endif
 
 App* g_pApp{};
@@ -46,7 +47,9 @@ int App::Init()
         std::fprintf(stderr, "Cannot set the executable directory: %s\n", error.message().c_str());
         return -1;
     }
+    m_progress.Load("progress.txt");
 #ifndef NDEBUG
+    CheckProgress(*this);
     CheckGameplay();
     std::puts("Gameplay checks passed.");
 #endif
@@ -122,4 +125,17 @@ void App::ChangeScene(GAME_PHASE nextScene)
 float App::DeltaSeconds() const
 {
     return std::clamp(static_cast<float>(m_gameTime.deltaTime) / 1000.0F, 0.0F, 0.05F);
+}
+
+bool App::SelectStage(int stage)
+{
+    if (stage < 1 || stage > UnlockedStage())
+        return false;
+    m_selectedStage = stage;
+    return true;
+}
+
+bool App::CompleteStage(int stage)
+{
+    return m_progress.CompleteStage(stage, "progress.txt");
 }

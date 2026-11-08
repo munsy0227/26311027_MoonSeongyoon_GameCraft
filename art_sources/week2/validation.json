@@ -2,9 +2,9 @@
   "images": 33,
   "sounds": 15,
   "new_images": 25,
-  "applied": 32,
-  "runtime_images": 25,
-  "runtime_sounds": 11,
+  "applied": 43,
+  "runtime_images": 33,
+  "runtime_sounds": 14,
   "runtime_fonts": 2,
   "audio": {
     "BGM_MENU": {

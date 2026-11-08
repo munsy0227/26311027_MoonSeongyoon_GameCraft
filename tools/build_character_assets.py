@@ -292,7 +292,7 @@ def build():
         with Image.open(source) as image:
             sources[(job["character"], job["kind"])] = cut_grid(
                 image, *job["grid"], pixel=job["kind"] == "combat", portrait=job["kind"] == "expressions")
-    manifest = {"version": 1, "date": spec["date"], "characters": []}
+    manifest = {"version": spec.get("version", 1), "date": spec["date"], "characters": []}
     for character in spec["cast"]:
         cid = character["id"]
         portraits = align_cells(sources[(cid, "expressions")], (320, 480), top=True)
@@ -341,7 +341,7 @@ def build():
     report["source_sha256"] = {job["source"]: digest(ROOT / job["source"]) for job in spec["jobs"]}
     report["export_sha256"] = {str(path.relative_to(RES)): digest(path)
                                for path in sorted((RES / "images").rglob("*.png"))}
-    write_json(ART / "validation_v1.json", report)
+    write_json(ART / f"validation_v{manifest['version']}.json", report)
     print(json.dumps({key: value for key, value in report.items() if not key.endswith("sha256")}))
 
 

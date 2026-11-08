@@ -34,7 +34,15 @@ namespace
         "resources/images/poses/eleanor/eleanor_idle.png",
         "resources/images/backgrounds/title_atmosphere.png",
         "resources/images/enemies/mist_familiar_sheet.png",
-        "resources/images/enemies/barrier_guardian_sheet.png"
+        "resources/images/enemies/barrier_guardian_sheet.png",
+        "resources/images/backgrounds/stage02_lake.png",
+        "resources/images/backgrounds/stage03_shrine.png",
+        "resources/images/backgrounds/ending_background.png",
+        "resources/images/characters/vivian_animations.png",
+        "resources/images/characters/eleanor_animations.png",
+        "resources/images/portraits/vivian_portrait.png",
+        "resources/images/portraits/eleanor_portrait.png",
+        "resources/images/bullets/enemy_needle.png"
     };
     constexpr const char* soundPaths[] = {
         "resources/audio/bgm/menu.wav",
@@ -47,7 +55,10 @@ namespace
         "resources/audio/sfx/explosion.wav",
         "resources/audio/sfx/bomb.wav",
         "resources/audio/sfx/stage_clear.wav",
-        "resources/audio/sfx/game_over.wav"
+        "resources/audio/sfx/game_over.wav",
+        "resources/audio/bgm/stage02_lake.wav",
+        "resources/audio/bgm/stage03_shrine.wav",
+        "resources/audio/bgm/ending.wav"
     };
     static_assert(std::size(imagePaths) == static_cast<size_t>(ImageId::Count));
     static_assert(std::size(soundPaths) == static_cast<size_t>(SoundId::Count));
@@ -171,9 +182,14 @@ float GameResources::ForestScrollOffset(float combatSeconds)
 
 void GameResources::DrawScrollingForest(float combatSeconds) const
 {
+    DrawScrollingBackground(ImageId::Forest, combatSeconds);
+}
+
+void GameResources::DrawScrollingBackground(ImageId image, float combatSeconds) const
+{
     const float offset = ForestScrollOffset(combatSeconds);
-    const int texture = m_images[static_cast<size_t>(ImageId::Forest)];
-    // Overlap the painted edges so the original forest loops without a hard seam.
+    const int texture = m_images[static_cast<size_t>(image)];
+    // Overlap painted edges to hide the background loop seam.
     for (int tile = -2; tile <= 1; ++tile)
     {
         const float top = offset + tile * ForestPeriod;
@@ -214,11 +230,17 @@ void GameResources::PlayBgm(SoundId sound)
     const int handle = m_sounds[static_cast<size_t>(sound)];
     if (handle == m_bgm)
         return;
-    if (m_bgm >= 0)
-        g2_SoundStop(m_bgm);
+    StopBgm();
     m_bgm = handle;
     g2_SoundReset(handle);
     g2_SoundPlay(handle, true);
+}
+
+void GameResources::StopBgm()
+{
+    if (m_bgm >= 0)
+        g2_SoundStop(m_bgm);
+    m_bgm = -1;
 }
 
 void GameResources::PlaySound(SoundId sound) const

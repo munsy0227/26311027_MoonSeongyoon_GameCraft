@@ -438,3 +438,7 @@ FodyWeavers.xsd
 
 # Local Codex working notes and configuration.
 /.codex/
+
+# Local stage progress
+/src/RebornBoss/progress.txt
+/src/RebornBoss/progress.txt.tmp-*

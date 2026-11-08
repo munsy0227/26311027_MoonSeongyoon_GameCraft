@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "date": "2026-10-25",
+  "version": 2,
+  "date": "2026-11-08",
   "generator": "OpenAI built-in image_gen",
   "python_postprocessing_authorized": true,
   "expressions": [
@@ -116,12 +116,13 @@
         4,
         7
       ],
-      "source": "art_sources/characters/leon/combat_source_v1.png",
-      "prompt": "art_sources/characters/leon/combat_v1.prompt.txt",
+      "source": "art_sources/characters/leon/combat_source_v2.png",
+      "prompt": "art_sources/characters/leon/combat_v2.prompt.txt",
       "references": [
-        "docs/character-design/samples/leon_v01/leon_flustered_v01.png",
-        "docs/character-design/samples/leon_v01/leon_pixel_motion_concept_v01.png"
-      ]
+        "art_sources/characters/leon/combat_source_v1.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "proportion_target_heads": 4
     },
     {
       "character": "lillian",
@@ -158,12 +159,12 @@
         4,
         7
       ],
-      "source": "art_sources/characters/lillian/combat_source_v1.png",
-      "prompt": "art_sources/characters/lillian/combat_v1.prompt.txt",
+      "source": "art_sources/characters/lillian/combat_source_v2.png",
+      "prompt": "art_sources/characters/lillian/combat_v2.prompt.txt",
       "references": [
-        "docs/character-design/samples/lillian_v01/lillian_angry_v01.png",
-        "docs/character-design/samples/lillian_v01/lillian_pixel_motion_concept_v01.png"
-      ]
+        "art_sources/characters/lillian/combat_source_v1.png"
+      ],
+      "proportion_target_heads": 4
     },
     {
       "character": "vivian",
@@ -200,12 +201,13 @@
         4,
         7
       ],
-      "source": "art_sources/characters/vivian/combat_source_v1.png",
-      "prompt": "art_sources/characters/vivian/combat_v1.prompt.txt",
+      "source": "art_sources/characters/vivian/combat_source_v2.png",
+      "prompt": "art_sources/characters/vivian/combat_v2.prompt.txt",
       "references": [
-        "docs/character-design/samples/vivian_v01/vivian_surprised_v01.png",
-        "docs/character-design/samples/vivian_v01/vivian_pixel_motion_concept_v01.png"
-      ]
+        "art_sources/characters/vivian/combat_source_v1.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "proportion_target_heads": 4
     },
     {
       "character": "eleanor",
@@ -242,12 +244,13 @@
         4,
         7
       ],
-      "source": "art_sources/characters/eleanor/combat_source_v1.png",
-      "prompt": "art_sources/characters/eleanor/combat_v1.prompt.txt",
+      "source": "art_sources/characters/eleanor/combat_source_v2.png",
+      "prompt": "art_sources/characters/eleanor/combat_v2.prompt.txt",
       "references": [
-        "docs/character-design/samples/eleanor_v01/eleanor_gentle_smile_v01.png",
-        "docs/character-design/samples/eleanor_v01/eleanor_pixel_motion_concept_v01.png"
-      ]
+        "art_sources/characters/eleanor/combat_source_v1.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "proportion_target_heads": 4
     }
   ]
 }

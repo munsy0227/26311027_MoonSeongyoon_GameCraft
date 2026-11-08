@@ -131,6 +131,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GameProgress.cpp" />
+    <ClCompile Include="GameProgressChecks.cpp" />
     <ClCompile Include="App.cpp" />
     <ClCompile Include="GameResources.cpp" />
     <ClCompile Include="BulletManager.cpp" />
@@ -154,6 +156,8 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GameStage.h" />
+    <ClInclude Include="GameProgress.h" />
     <ClInclude Include="App.h" />
     <ClInclude Include="GameResources.h" />
     <ClInclude Include="GameBullet.h" />

@@ -1,0 +1,24 @@
+Generation history (built-in image_gen, separate sequential edit calls)
+
+PASS 1 — original combat_source_v1.png reference:
+Use case: style-transfer
+Asset type: FINAL REPLACEMENT COMBAT ANIMATION SOURCE ATLAS
+Primary request: Redraw the reference combat sheet with exactly FOUR-HEAD-TALL anime game sprite anatomy. This is an intentional proportion redesign: a noticeably smaller head and longer torso/legs than the old SD/chibi sheet. Anatomical height from skull top to sole = four head lengths (ears and tall collar excluded). Head is one quarter of the neutral standing body height. Keep proportions consistent across all 28 frames. Do not preserve the oversized chibi head.
+Input image 1: edit target and exact costume, camera, animation-row reference. Preserve character identity and the seven row meanings while changing anatomy. 
+Scene/backdrop: genuinely transparent RGBA; no colored background, no cast shadow or floor.
+Composition: EXACTLY FOUR equal columns by SEVEN equal rows, 28 separate full-body sprites, one per cell. Tall portrait atlas 1536 by 2688. Each logical square cell 384x384, centers equally spaced, feet or hover baseline at 88 percent cell height. Sprites fit inside the central 76 percent width and height, including appendages and raised hands. Clear transparent gutters separate every cell; no clipping or overlapping sprites. Same camera, body scale, baseline and lighting for the whole sheet. Do not repeat cells without an actual cloth/hand/pose change.
+Style: crisp authentic low-resolution pixel art, stepped contours and deliberate flat color clusters, restrained shared palette with three tones per material. The final art will be reduced into 32x48 or 64x64 game cells, so favor readable silhouettes and small separated color clusters over tiny detail.
+Rows top to bottom, four animation phases left to right:
+1 IDLE: quiet hovering, stable stance and body size, subtle cyclic cloth/hair/appendage motion.
+2 MOVE LEFT: four phases of a clear viewer-left bank, clothes/appendages trail right.
+3 MOVE RIGHT: four phases of a clear viewer-right bank, clothes/appendages trail left. Preserve asymmetric details rather than mirroring.
+4 CAST: anticipation, extended spell gesture, decisive cast, recover. A small spell cue is allowed within the same silhouette.
+5 HIT: flinch, recoil, rebalance, recover. Clearly different poses, no blood or flashing white silhouette.
+6 VICTORY: proud raised-hand gesture, triumphant gesture, follow-through, settle. Animate the hands and cloth.
+7 DEFEAT: drop shoulders, lower head, slump, settle. Remain alive and clothed.
+Constraints: Keep the source's costume colors, hairstyle, identifying ornaments, species and camera orientation. No new costume or accessories. No text, row labels, border, grid lines, watermark, extra row, extra column, extra character, photographic shading, soft blur, enormous head, super-deformed child proportions, or character cut off by a cell edge.
+Character: Leon Ashford, young male mage with short spiky black hair, high pointed purple collar with burgundy lining, plain deep-purple cape with thin muted-gold edging, dark charcoal tunic/trousers and brown leather boots. REAR VIEW FROM SLIGHTLY ABOVE, facing upward in all 28 frames. No front face visible. Cape back is plain purple, no red back emblem. His red chest sigil exists on the unseen front only. No staff/crown/sword/armor. Small hands emerge beside the cape. Body must be four head lengths tall even in the rear view.
+
+PROPORTION CORRECTION PASSES — prior generated sheet as edit target; proportion_guide_v2.png as construction reference where specified:
+Edit the FIRST reference sheet; use the SECOND image only for the medium FOUR-HEAD-TALL anatomical ratio. Leon is currently too long and small-headed. Increase the entire rear skull/head to about140% of its current size relative to the existing body, coherently adjusting the neck and collar around it, so skull top to nape/chin-level is about25% of skull-top-to-boots height. The rear head itself must fill one whole quarter; below head only three head lengths. Use a distinct readable medium-sized head and compact limbs, not a6-head adult and not a2-head chibi.
+Keep REAR VIEW from slightly above in every frame with no face visible, black spiky hair, high purple collar with burgundy lining, plain purple cape with thin muted-gold edge, charcoal trousers and brown boots. No back emblem, staff, sword, crown or armor. Keep the same four columns and seven rows of28 distinct phases: idle, bank left, bank right, cast, hit, victory, defeat. Retain all poses and cloth motion. Keep each figure centered inside its cell with10% transparent padding all around, including last-row boots and raised hands. Same character size and anatomy across all cells; uniformly shrink wholefigures if needed to fit. True transparent RGBA. Crisp readable pixel art suitable32x48 game cells. No floor, labels, grid or background.

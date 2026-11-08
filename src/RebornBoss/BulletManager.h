@@ -11,7 +11,7 @@ public:
     void Render(const GameResources& resources) const;
     void Add(GameBullet bullet);
     void AddAimedFan(float x, float y, float targetX, float targetY,
-                     int count, float stepDegrees, float speed);
+                     int count, float stepDegrees, float speed, bool needle = false);
     std::vector<GameBullet>& Bullets() { return m_bullets; }
     const std::vector<GameBullet>& Bullets() const { return m_bullets; }
     void ClearEnemy();

@@ -126,7 +126,7 @@ def reused_images():
     for character, cell in [("leon", [32, 48]), ("lillian", [64, 64]), ("vivian", [64, 64]), ("eleanor", [64, 64])]:
         result.append({"id": "CHR_" + character.upper(), "path": f"images/characters/{character}_sheet.png",
                        "size": [cell[0] * 4, cell[1] * (3 if character == "leon" else 2)],
-                       "origin": "character_assets_v1", "runtime_variant": f"images/characters/{character}_animations.png"})
+                       "origin": "character_assets_v2", "runtime_variant": f"images/characters/{character}_animations.png"})
         result.append({"id": "POR_" + character.upper(), "path": f"images/portraits/{character}_portrait.png",
                        "size": [320, 480], "origin": "character_assets_v1"})
     return result
@@ -156,7 +156,7 @@ def make_catalog(jobs):
         entry["sha256"] = digest(RES / entry["path"])
         if "source" in entry:
             entry["source_sha256"] = digest(ROOT / entry["source"])
-    return {"date": "2026-11-01", "windows_verified": False, "catalog": catalog}
+    return {"date": "2026-11-08", "windows_verified": False, "catalog": catalog}
 
 
 def validate(manifest):

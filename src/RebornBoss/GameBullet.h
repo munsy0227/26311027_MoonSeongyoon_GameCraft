@@ -16,6 +16,7 @@ struct GameBullet
     int damage{1};
     bool active{true};
     bool orb{};
+    bool needle{};
     void Update(float seconds)
     {
         x += velocityX * seconds;
