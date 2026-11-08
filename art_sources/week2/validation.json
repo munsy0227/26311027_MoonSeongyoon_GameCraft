@@ -1,10 +1,10 @@
 {
-  "images": 33,
-  "sounds": 15,
-  "new_images": 25,
-  "applied": 43,
-  "runtime_images": 33,
-  "runtime_sounds": 14,
+  "images": 39,
+  "sounds": 17,
+  "new_images": 31,
+  "applied": 51,
+  "runtime_images": 39,
+  "runtime_sounds": 16,
   "runtime_fonts": 2,
   "audio": {
     "BGM_MENU": {
@@ -47,6 +47,20 @@
       "channels": 2,
       "peak": 0.42999,
       "rms": 0.07498,
+      "boundary_jump": 0.0
+    },
+    "BGM_BOSS_VIVIAN": {
+      "seconds": 64.0,
+      "channels": 2,
+      "peak": 0.47998,
+      "rms": 0.09633,
+      "boundary_jump": 0.0
+    },
+    "BGM_BOSS_ELEANOR": {
+      "seconds": 64.0,
+      "channels": 2,
+      "peak": 0.53,
+      "rms": 0.08349,
       "boundary_jump": 0.0
     },
     "SFX_SHOT": {

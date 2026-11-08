@@ -669,7 +669,182 @@
       "rms": 0.08714867879553494,
       "warmup_cycles": 0,
       "sha256": "d2f2d51c34e313a03da8e2b58686cf36f0048741ebc7ffc5c7a6a50df830b9e2"
+    },
+    "BGM_BOSS_VIVIAN": {
+      "midi": "boss_vivian.mid",
+      "midi_sha256": "8a4ce150ecc547b82ef41946528eb25863ceb0db4a1d1a0adcf78d077fe76ae8",
+      "seconds": 64,
+      "channels": 2,
+      "ticks_per_quarter": 480,
+      "tempo_changes": [
+        {
+          "tick": 0,
+          "microseconds_per_quarter": 400000
+        }
+      ],
+      "note_on_count": 1121,
+      "instruments": [
+        {
+          "program": 73,
+          "name": "Flute"
+        },
+        {
+          "program": 45,
+          "name": "Strings Pizzicato"
+        },
+        {
+          "program": 89,
+          "name": "Warm Pad"
+        },
+        {
+          "program": 33,
+          "name": "Fingered Bass"
+        },
+        {
+          "program": 11,
+          "name": "Vibraphone"
+        }
+      ],
+      "drum_notes": [
+        36,
+        38,
+        42,
+        45,
+        47,
+        50
+      ],
+      "peak": 0.47998046875,
+      "rms": 0.09633037604091783,
+      "warmup_cycles": 1,
+      "sha256": "a7268bf5f62854b589c779c75d1399bbdfa5ea799927c091a65d2440e9ab4a53"
+    },
+    "BGM_BOSS_ELEANOR": {
+      "midi": "boss_eleanor.mid",
+      "midi_sha256": "a55e6e8c9682372c15e08c593995a38ff29ea21d080e74eaa19693a1f10bf603",
+      "seconds": 64,
+      "channels": 2,
+      "ticks_per_quarter": 480,
+      "tempo_changes": [
+        {
+          "tick": 0,
+          "microseconds_per_quarter": 307692
+        }
+      ],
+      "note_on_count": 2035,
+      "instruments": [
+        {
+          "program": 48,
+          "name": "Strings Fast"
+        },
+        {
+          "program": 19,
+          "name": "Church Organ"
+        },
+        {
+          "program": 49,
+          "name": "Strings Slow"
+        },
+        {
+          "program": 34,
+          "name": "Picked Bass"
+        },
+        {
+          "program": 14,
+          "name": "Tubular Bells"
+        }
+      ],
+      "drum_notes": [
+        36,
+        38,
+        42,
+        45,
+        47,
+        49,
+        50
+      ],
+      "peak": 0.529998779296875,
+      "rms": 0.08349262187329404,
+      "warmup_cycles": 1,
+      "sha256": "417b7258fe768aa6ef15e3886eceb0dc879ed8872069c3005ce520ef35582532"
     }
   },
-  "windows_verified": false
+  "windows_verified": false,
+  "additional_recipes": [
+    {
+      "date": "2026-11-08",
+      "tracks": [
+        "BGM_BOSS_VIVIAN",
+        "BGM_BOSS_ELEANOR"
+      ],
+      "ppqn": 480,
+      "tempos_bpm": {
+        "boss_vivian": 150,
+        "boss_eleanor": 195
+      },
+      "keys": {
+        "boss_vivian": "E minor",
+        "boss_eleanor": "B minor"
+      },
+      "forms": {
+        "boss_vivian": [
+          [
+            "intro",
+            4
+          ],
+          [
+            "A",
+            8
+          ],
+          [
+            "A_prime",
+            8
+          ],
+          [
+            "B",
+            8
+          ],
+          [
+            "A_return",
+            8
+          ],
+          [
+            "turn",
+            4
+          ]
+        ],
+        "boss_eleanor": [
+          [
+            "intro",
+            4
+          ],
+          [
+            "A",
+            8
+          ],
+          [
+            "A_prime",
+            8
+          ],
+          [
+            "B",
+            8
+          ],
+          [
+            "C",
+            8
+          ],
+          [
+            "A_return",
+            8
+          ],
+          [
+            "coda",
+            8
+          ]
+        ]
+      },
+      "score_sha256": "7c0f12e34198a7ae82cc179d2f55adb039cf11897e2530043a454f08fffa126b",
+      "composition": "Original independent Vivian flute/pizzicato theme and Eleanor strings/organ/bell theme; pre-existing MIDI and WAV files preserved."
+    }
+  ]
 }

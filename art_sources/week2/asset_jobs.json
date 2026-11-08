@@ -353,6 +353,148 @@
       "columns": 1,
       "cell": null,
       "prompt": "Use case: stylized-concept. Asset type: finished background artwork for the main title of an original 2D fantasy bullet-hell game, target composition 960 by 600 (wide 16:10). Generate one clean background image, not a mockup. Primary request: replace an overly busy shrine/castle panorama with a quiet mysterious nocturnal fairy forest, atmospheric and understated. No characters, no person, no mascot, no foreground standee. Style: restrained hand-painted 2D game background with soft silhouettes, subtle texture and a cohesive limited midnight indigo, blue-gray, muted moss green palette. Composition: left 55 percent must be dark, calm low-detail negative space for an existing white multi-line Korean game title and a small text menu; no text should be generated. On the right, a few layered tree silhouettes and a faint meandering forest path receding into soft moonlit mist, with a small diffused area of cool light behind the trees. Quiet depth and breathing room, no dramatic giant moon, no buildings, no shrine gate, no mountain palace, no glowing magic circle, no UI panels, no golden border, no logos, no letters, no watermark. A few very faint floating pale petals in the distant forest are acceptable, but keep the scene mostly still and visually restful. Low luminance and saturation; avoid neon purple, glossy mobile-game art, cinematic lens flares, high-detail clutter, and photorealism. The art must be an original fantasy forest, not a copy of any Touhou or other game screenshot."
+    },
+    {
+      "id": "ENM_BLOOM_WISP",
+      "name": "bloom_wisp_sheet",
+      "path": "images/enemies/bloom_wisp_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: production animation sprite sheet for a vertical fantasy bullet-hell game.\nPrimary request: ONE horizontal sprite sheet containing exactly FOUR animation frames of the SAME ordinary enemy. Exactly four equal columns and one row; all four full bodies visible, centered in their own equal cells, same scale and foot/hover baseline. Four distinct subtle sequential phases that loop smoothly (phase4 returns tophase1), with consistent anatomy and costume; no extra character or extra row.\nComposition: wide landscape sheet, ideally1536x384px. Transparent gutters and at least12% empty padding on all sides inside each cell including appendages. Nothing clipped or touching neighboring cells. Front view from slightly above, facing downward toward the player. Compact silhouettes, animation of appendages/hair/cloth, no big spell particles.\nStyle: crisp readable pixel-art fantasy game sprite, restrained shared colors, dark clear silhouette outline, stepped edges, flat color clusters and aboutthree shades per material. Final cells are only32x32 or40x40px, so simplify details for instant readability. Humanoid creatures use aboutFOUR heads tall (ears/flowers/helmet ornaments excluded), medium proportions, no2-head chibi and no6-head adult. Keep all frames internally consistent.\nInput1 is an existing ordinary-enemy sheet for the project's color/outline style ONLY; do not copy its identity or chibi anatomy. Input2 is the stage background for contrast context ONLY; do not draw any background inside output. If supplied, input3 is a4-head anatomy guide only; do not draw its grid/text/shapes.\nBackground: genuinely transparent RGBA throughout, no solid color, graymatte, checkerboard, ground or shadow.\nConstraints: no text, letters, labels, numerals, UI, watermark, grid lines, extra limbs, cropped anatomy, blur, gradients or photographic shading.\nEnemy design: Bloom Wisp / flower-lantern spirit. A small cream-and-gold floating lantern-shaped creature with a pearl-white bellflower lantern body, warm amber eye-slits, a short dark-brown leaf-stem cap, two tiny golden leaf fins, and a small flickering pointed light-tail below. Distinct compact bell/teardrop silhouette; it is a creature/object spirit, not a humanoid fairy or a copy of the green patrol fairy. Keep warm cream/gold easily separated from green forest with a dark brown outline. Four frames gently rock the bellflower lantern left/center/right/center while fins flutter and the single short tail alternates; body size stays fixed, no large halo or bloom. Complete lower tip visible in every cell.\nFinal native cell: 32x32px; preserve generous transparent safety margin after downscaling.\n",
+      "prompt_file": "art_sources/week2/prompts/bloom_wisp_sheet.txt",
+      "stage": 1,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/patrol_fairy_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage01_forest.png"
+      ],
+      "date": "2026-11-08"
+    },
+    {
+      "id": "ENM_THORN_FAIRY",
+      "name": "thorn_fairy_sheet",
+      "path": "images/enemies/thorn_fairy_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: production animation sprite sheet for a vertical fantasy bullet-hell game.\nPrimary request: ONE horizontal sprite sheet containing exactly FOUR animation frames of the SAME ordinary enemy. Exactly four equal columns and one row; all four full bodies visible, centered in their own equal cells, same scale and foot/hover baseline. Four distinct subtle sequential phases that loop smoothly (phase4 returns tophase1), with consistent anatomy and costume; no extra character or extra row.\nComposition: wide landscape sheet, ideally1536x384px. Transparent gutters and at least12% empty padding on all sides inside each cell including appendages. Nothing clipped or touching neighboring cells. Front view from slightly above, facing downward toward the player. Compact silhouettes, animation of appendages/hair/cloth, no big spell particles.\nStyle: crisp readable pixel-art fantasy game sprite, restrained shared colors, dark clear silhouette outline, stepped edges, flat color clusters and aboutthree shades per material. Final cells are only32x32 or40x40px, so simplify details for instant readability. Humanoid creatures use aboutFOUR heads tall (ears/flowers/helmet ornaments excluded), medium proportions, no2-head chibi and no6-head adult. Keep all frames internally consistent.\nInput1 is an existing ordinary-enemy sheet for the project's color/outline style ONLY; do not copy its identity or chibi anatomy. Input2 is the stage background for contrast context ONLY; do not draw any background inside output. If supplied, input3 is a4-head anatomy guide only; do not draw its grid/text/shapes.\nBackground: genuinely transparent RGBA throughout, no solid color, graymatte, checkerboard, ground or shadow.\nConstraints: no text, letters, labels, numerals, UI, watermark, grid lines, extra limbs, cropped anatomy, blur, gradients or photographic shading.\nEnemy design: Thorn Fairy / thorn-armored forest fairy. A nameless medium-four-head-tall humanoid with short deep-leaf-green hair, small pale face, thorned dark-green shoulder armor and leaf cuirass, hot-pink rosebud knee skirt, dark green boots, and two narrow serrated leaf wings. Distinct angular armored silhouette, pointed shoulder thorns, pink skirt contrasting green woodland. No flower hair ornament and no resemblance to the blonde heroine. Hovering guard stance, fists forward; four loop phases flex the narrow leaf wings and rock pointed shoulders subtly while rose-pink cloth follows. No weapon, no large magic effect, wings and armor fully inside each cell.\nFinal native cell: 40x40px; preserve generous transparent safety margin after downscaling.\n",
+      "prompt_file": "art_sources/week2/prompts/thorn_fairy_sheet.txt",
+      "stage": 1,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/patrol_fairy_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage01_forest.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "date": "2026-11-08"
+    },
+    {
+      "id": "ENM_LOTUS_IMP",
+      "name": "lotus_imp_sheet",
+      "path": "images/enemies/lotus_imp_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: transparent pixel-art enemy animation sprite sheet for a fantasy vertical shooter.\nCreate ONE horizontal sheet with exactly FOUR equal columns and ONE row. Same single nonhuman lotus-lantern creature in four consecutive gentle hovering phases, coherent identity, proportions, palette and centered baseline. A coral-pink lotus cap with broad layered petals, dark teal masked face with two tiny warm cream eye slits, a closed pale mint bellflower-shaped body covered entirely by overlapping lotus petals, two small dark teal leaf fins, and a short dark teal water-drop tail. This is a magical floating plant creature, with no human anatomy, not a person. Distinct pink umbrella/flower silhouette against a blue lake. Stage colors: coral pink, cream, mint, dark teal, restrained gold. Subtle animation: fins tilt, cap petals bob and tail sways left-neutral-right-neutral. No large particles.\nInput 1 is the existing enemy sheet for pixel outline/color style only; do not copy its ghost appearance. Input 2 is the lake background for contrast context only; output contains NO background.\nComposition: wide horizontal sheet, all four complete creatures inside their cells, same scale, each with at least 15 percent transparent padding on every side. Genuinely transparent RGBA background and gutters. Crisp stepped pixel edges, simple solid color clusters with about three shades per material, dark readable outline, final export cell only 32x32px. No text, numbers, labels, grid, checkerboard, shadow, ground, blur or watermark.",
+      "prompt_file": "art_sources/week2/prompts/lotus_imp_sheet.txt",
+      "stage": 2,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/mist_familiar_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage02_lake.png"
+      ],
+      "date": "2026-11-08"
+    },
+    {
+      "id": "ENM_REED_ARCHER",
+      "name": "reed_archer_sheet",
+      "path": "images/enemies/reed_archer_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: production animation sprite sheet for a vertical fantasy bullet-hell game.\nPrimary request: ONE horizontal sprite sheet containing exactly FOUR animation frames of the SAME ordinary enemy. Exactly four equal columns and one row; all four full bodies visible, centered in their own equal cells, same scale and foot/hover baseline. Four distinct subtle sequential phases that loop smoothly (phase4 returns tophase1), with consistent anatomy and costume; no extra character or extra row.\nComposition: wide landscape sheet, ideally1536x384px. Transparent gutters and at least12% empty padding on all sides inside each cell including appendages. Nothing clipped or touching neighboring cells. Front view from slightly above, facing downward toward the player. Compact silhouettes, animation of appendages/hair/cloth, no big spell particles.\nStyle: crisp readable pixel-art fantasy game sprite, restrained shared colors, dark clear silhouette outline, stepped edges, flat color clusters and aboutthree shades per material. Final cells are only32x32 or40x40px, so simplify details for instant readability. Humanoid creatures use aboutFOUR heads tall (ears/flowers/helmet ornaments excluded), medium proportions, no2-head chibi and no6-head adult. Keep all frames internally consistent.\nInput1 is an existing ordinary-enemy sheet for the project's color/outline style ONLY; do not copy its identity or chibi anatomy. Input2 is the stage background for contrast context ONLY; do not draw any background inside output. If supplied, input3 is a4-head anatomy guide only; do not draw its grid/text/shapes.\nBackground: genuinely transparent RGBA throughout, no solid color, graymatte, checkerboard, ground or shadow.\nConstraints: no text, letters, labels, numerals, UI, watermark, grid lines, extra limbs, cropped anatomy, blur, gradients or photographic shading.\nEnemy design: Reed Archer / nameless humanoid lake-guard archer. Aboutfour-head-tall figure, small pale face under a conical straw-reed hood, teal reed-woven short coat with pale straw trim, dark teal leggings and boots, a small rust-red waist sash, and one clearly readable slender crescent-shaped pale-gold reed bow held at viewer-right. Distinct upright narrow humanoid silhouette and tall bow; no fox attributes. The bow remains fully inside each cell. Four loop phases: steady hovering readied-bow stance with subtle cloak/reed fringe sway, tiny hand/bow flex and alternating bent knees; do not launch an arrow or change pose radically. Pale straw/gold hood and bow outline contrast against blue lake. No huge quiver, shield or ornate armor.\nFinal native cell: 40x40px; preserve generous transparent safety margin after downscaling.\n",
+      "prompt_file": "art_sources/week2/prompts/reed_archer_sheet.txt",
+      "stage": 2,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/mist_familiar_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage02_lake.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "date": "2026-11-08"
+    },
+    {
+      "id": "ENM_PAPER_FAMILIAR",
+      "name": "paper_familiar_sheet",
+      "path": "images/enemies/paper_familiar_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: production animation sprite sheet for a vertical fantasy bullet-hell game.\nPrimary request: ONE horizontal sprite sheet containing exactly FOUR animation frames of the SAME ordinary enemy. Exactly four equal columns and one row; all four full bodies visible, centered in their own equal cells, same scale and foot/hover baseline. Four distinct subtle sequential phases that loop smoothly (phase4 returns tophase1), with consistent anatomy and costume; no extra character or extra row.\nComposition: wide landscape sheet, ideally1536x384px. Transparent gutters and at least12% empty padding on all sides inside each cell including appendages. Nothing clipped or touching neighboring cells. Front view from slightly above, facing downward toward the player. Compact silhouettes, animation of appendages/hair/cloth, no big spell particles.\nStyle: crisp readable pixel-art fantasy game sprite, restrained shared colors, dark clear silhouette outline, stepped edges, flat color clusters and aboutthree shades per material. Final cells are only32x32 or40x40px, so simplify details for instant readability. Humanoid creatures use aboutFOUR heads tall (ears/flowers/helmet ornaments excluded), medium proportions, no2-head chibi and no6-head adult. Keep all frames internally consistent.\nInput1 is an existing ordinary-enemy sheet for the project's color/outline style ONLY; do not copy its identity or chibi anatomy. Input2 is the stage background for contrast context ONLY; do not draw any background inside output. If supplied, input3 is a4-head anatomy guide only; do not draw its grid/text/shapes.\nBackground: genuinely transparent RGBA throughout, no solid color, graymatte, checkerboard, ground or shadow.\nConstraints: no text, letters, labels, numerals, UI, watermark, grid lines, extra limbs, cropped anatomy, blur, gradients or photographic shading.\nEnemy design: Paper Familiar / small red-and-white origami talisman spirit. A non-humanoid folded white paper bird/diamond with a sharp pointed central head, two tiny glowing amber eyes, broad triangular red-tipped folded paper wings, and two short red-and-white folded paper tails underneath. Distinct angular origami flying silhouette, bright ivory paper and crimson edges contrast with blue/navy shrine. No readable writing, letters or symbols; just plain paper with simple red edge color blocks. Exactly one head, two wings, two small tails in every frame. Four loop phases wings slightly raised/level/lowered/level with short tails following. No face/human hair, no guardian armor and no large ring.\nFinal native cell: 32x32px; preserve generous transparent safety margin after downscaling.\n",
+      "prompt_file": "art_sources/week2/prompts/paper_familiar_sheet.txt",
+      "stage": 3,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/barrier_guardian_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage03_shrine.png"
+      ],
+      "date": "2026-11-08"
+    },
+    {
+      "id": "ENM_MOON_SENTINEL",
+      "name": "moon_sentinel_sheet",
+      "path": "images/enemies/moon_sentinel_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "transparent": true,
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: production animation sprite sheet for a vertical fantasy bullet-hell game.\nPrimary request: ONE horizontal sprite sheet containing exactly FOUR animation frames of the SAME ordinary enemy. Exactly four equal columns and one row; all four full bodies visible, centered in their own equal cells, same scale and foot/hover baseline. Four distinct subtle sequential phases that loop smoothly (phase4 returns tophase1), with consistent anatomy and costume; no extra character or extra row.\nComposition: wide landscape sheet, ideally1536x384px. Transparent gutters and at least12% empty padding on all sides inside each cell including appendages. Nothing clipped or touching neighboring cells. Front view from slightly above, facing downward toward the player. Compact silhouettes, animation of appendages/hair/cloth, no big spell particles.\nStyle: crisp readable pixel-art fantasy game sprite, restrained shared colors, dark clear silhouette outline, stepped edges, flat color clusters and aboutthree shades per material. Final cells are only32x32 or40x40px, so simplify details for instant readability. Humanoid creatures use aboutFOUR heads tall (ears/flowers/helmet ornaments excluded), medium proportions, no2-head chibi and no6-head adult. Keep all frames internally consistent.\nInput1 is an existing ordinary-enemy sheet for the project's color/outline style ONLY; do not copy its identity or chibi anatomy. Input2 is the stage background for contrast context ONLY; do not draw any background inside output. If supplied, input3 is a4-head anatomy guide only; do not draw its grid/text/shapes.\nBackground: genuinely transparent RGBA throughout, no solid color, graymatte, checkerboard, ground or shadow.\nConstraints: no text, letters, labels, numerals, UI, watermark, grid lines, extra limbs, cropped anatomy, blur, gradients or photographic shading.\nEnemy design: Moon Sentinel / armored moonlight sentry. A small four-head-tall impersonal humanoid guardian in navy segmented armor and silver shoulder plates, closed silver helmet with a single narrow warm-gold eye slit and a compact silver crescent crest above it, navy tabard with pale silver hem and thick dark boots. Distinct solid squared armored torso rather than the old wispy guardian. A narrow silver crescent shield on viewer-left forearm and empty opposite hand in guard pose; no sword or staff. Four loop phases: slight hovering bob, shoulder/shield adjustment and navy tabard flutter, stable helmet/body shape. The silver armor outline/helmet must stay bright enough against navy shrine floor; no huge glow, floating paper wings or extra ornaments.\nFinal native cell: 40x40px; preserve generous transparent safety margin after downscaling.\n",
+      "prompt_file": "art_sources/week2/prompts/moon_sentinel_sheet.txt",
+      "stage": 3,
+      "references": [
+        "src/RebornBoss/resources/images/enemies/barrier_guardian_sheet.png",
+        "src/RebornBoss/resources/images/backgrounds/stage03_shrine.png",
+        "art_sources/characters/proportion_guide_v2.png"
+      ],
+      "date": "2026-11-08"
     }
-  ]
+  ],
+  "updated": "2026-11-08"
 }

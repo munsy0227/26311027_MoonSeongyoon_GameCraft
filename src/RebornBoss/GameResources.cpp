@@ -42,7 +42,13 @@ namespace
         "resources/images/characters/eleanor_animations.png",
         "resources/images/portraits/vivian_portrait.png",
         "resources/images/portraits/eleanor_portrait.png",
-        "resources/images/bullets/enemy_needle.png"
+        "resources/images/bullets/enemy_needle.png",
+        "resources/images/enemies/bloom_wisp_sheet.png",
+        "resources/images/enemies/thorn_fairy_sheet.png",
+        "resources/images/enemies/lotus_imp_sheet.png",
+        "resources/images/enemies/reed_archer_sheet.png",
+        "resources/images/enemies/paper_familiar_sheet.png",
+        "resources/images/enemies/moon_sentinel_sheet.png"
     };
     constexpr const char* soundPaths[] = {
         "resources/audio/bgm/menu.wav",
@@ -58,7 +64,9 @@ namespace
         "resources/audio/sfx/game_over.wav",
         "resources/audio/bgm/stage02_lake.wav",
         "resources/audio/bgm/stage03_shrine.wav",
-        "resources/audio/bgm/ending.wav"
+        "resources/audio/bgm/ending.wav",
+        "resources/audio/bgm/boss_vivian.wav",
+        "resources/audio/bgm/boss_eleanor.wav"
     };
     static_assert(std::size(imagePaths) == static_cast<size_t>(ImageId::Count));
     static_assert(std::size(soundPaths) == static_cast<size_t>(SoundId::Count));

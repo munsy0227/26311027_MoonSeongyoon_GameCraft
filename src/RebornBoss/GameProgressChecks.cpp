@@ -29,9 +29,9 @@ void CheckProgress(App& app)
         for (const auto& spawn : definition.spawns)
             assert(spawn.x >= 32 && spawn.x <= 448);
     }
-    assert(GetStageDefinition(1).spawnInterval == 1.5F);
-    assert(GetStageDefinition(2).spawnInterval == 1.35F);
-    assert(GetStageDefinition(3).spawnInterval == 1.2F);
+    assert(GetStageDefinition(1).spawnInterval == 1.4F);
+    assert(GetStageDefinition(2).spawnInterval == 1.25F);
+    assert(GetStageDefinition(3).spawnInterval == 1.1F);
 
     const auto directory = std::filesystem::temp_directory_path()
         / (L"RebornBoss-progress-checks-" + std::to_wstring(GetCurrentProcessId())

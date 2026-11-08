@@ -549,6 +549,126 @@
       "source_sha256": "03e9eeebcc1e2d8d3345cc9a95b6a9f68b689b54a94ce013afa7c026e2bdcd7e"
     },
     {
+      "id": "ENM_BLOOM_WISP",
+      "path": "images/enemies/bloom_wisp_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/bloom_wisp_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "a10285bbd5c49ea0e55c0d52fcb0b42918d1ff9430f17d0bc171093ef32c0036",
+      "source_sha256": "657541141801c3c57fe73c948df4880fc7ba014d974c8f4477261e2368fe84bc"
+    },
+    {
+      "id": "ENM_THORN_FAIRY",
+      "path": "images/enemies/thorn_fairy_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/thorn_fairy_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "45c75cdaf6097295f14931096a1dca3f2f86e5a30952f50530c5bf095b9af628",
+      "source_sha256": "56248cc24e0855b7dff712f43bf9f64750838f167ab0a362311ab29f78ed499f"
+    },
+    {
+      "id": "ENM_LOTUS_IMP",
+      "path": "images/enemies/lotus_imp_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/lotus_imp_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "e3d14390150386dd044793cb3f04318c747aadfea81c373a485ea9c591df7601",
+      "source_sha256": "ec3a1054523a8763d9bde90750947e075b36c2940e80a601c665b97dc40576e6"
+    },
+    {
+      "id": "ENM_REED_ARCHER",
+      "path": "images/enemies/reed_archer_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/reed_archer_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "cc2c8355d1175f53f9da9b8969f604c047f1c990ea1d83c829d93eb50c9606e2",
+      "source_sha256": "0dfdc8cef550d81860a4bca221d371503f574793f9b3f748e62f25afcb4941e8"
+    },
+    {
+      "id": "ENM_PAPER_FAMILIAR",
+      "path": "images/enemies/paper_familiar_sheet.png",
+      "size": [
+        128,
+        32
+      ],
+      "columns": 4,
+      "cell": [
+        32,
+        32
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/paper_familiar_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "08829d161fc1677e85044a9f84eedf78074a29153987fa99ece4c5e4916a155e",
+      "source_sha256": "fe228286eb1e30bc874e06677d3030bafaf863c0696971713727383c6fcfe4b7"
+    },
+    {
+      "id": "ENM_MOON_SENTINEL",
+      "path": "images/enemies/moon_sentinel_sheet.png",
+      "size": [
+        160,
+        40
+      ],
+      "columns": 4,
+      "cell": [
+        40,
+        40
+      ],
+      "transparent": true,
+      "origin": "OpenAI built-in image_gen",
+      "source": "art_sources/week2/generated/moon_sentinel_sheet.png",
+      "applied": true,
+      "status": "적용",
+      "sha256": "9d829ad1f1d2c1de04c42ea1bb5300b5d7d2db45006236a0ca5d3e681ae49305",
+      "source_sha256": "be85d23eb9f71c6a66d6182649523a35e78a9fd0fc4ceea7d5f77c01e8bcc93b"
+    },
+    {
       "id": "BGM_MENU",
       "path": "audio/bgm/menu.wav",
       "seconds": 32,
@@ -619,6 +739,30 @@
       "status": "적용",
       "sha256": "2799e0c8f8bb568c166a69b22697b9d70835533ff547b9cd3b73d5357d7a8131",
       "source_sha256": "af62e375797827014529c09538f9d980f689516233d62d137c91827f6393e991"
+    },
+    {
+      "id": "BGM_BOSS_VIVIAN",
+      "path": "audio/bgm/boss_vivian.wav",
+      "seconds": 64,
+      "origin": "Original authored MIDI score rendered with FluidSynth / MS Basic",
+      "source": "art_sources/audio/midi/boss_vivian.mid",
+      "audio_manifest": "art_sources/audio/manifest.json",
+      "applied": true,
+      "status": "적용",
+      "sha256": "a7268bf5f62854b589c779c75d1399bbdfa5ea799927c091a65d2440e9ab4a53",
+      "source_sha256": "8a4ce150ecc547b82ef41946528eb25863ceb0db4a1d1a0adcf78d077fe76ae8"
+    },
+    {
+      "id": "BGM_BOSS_ELEANOR",
+      "path": "audio/bgm/boss_eleanor.wav",
+      "seconds": 64,
+      "origin": "Original authored MIDI score rendered with FluidSynth / MS Basic",
+      "source": "art_sources/audio/midi/boss_eleanor.mid",
+      "audio_manifest": "art_sources/audio/manifest.json",
+      "applied": true,
+      "status": "적용",
+      "sha256": "417b7258fe768aa6ef15e3886eceb0dc879ed8872069c3005ce520ef35582532",
+      "source_sha256": "a55e6e8c9682372c15e08c593995a38ff29ea21d080e74eaa19693a1f10bf603"
     },
     {
       "id": "SFX_SHOT",

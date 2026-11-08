@@ -1,0 +1,93 @@
+{
+  "date": "2026-11-08",
+  "tool": "OpenAI built-in image_gen",
+  "windows_verified": false,
+  "enemies": [
+    {
+      "id": "ENM_BLOOM_WISP",
+      "path": "images/enemies/bloom_wisp_sheet.png",
+      "cell": [
+        32,
+        32
+      ],
+      "distinct_frames": 4,
+      "colors": 47,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "a10285bbd5c49ea0e55c0d52fcb0b42918d1ff9430f17d0bc171093ef32c0036"
+    },
+    {
+      "id": "ENM_THORN_FAIRY",
+      "path": "images/enemies/thorn_fairy_sheet.png",
+      "cell": [
+        40,
+        40
+      ],
+      "distinct_frames": 4,
+      "colors": 48,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "45c75cdaf6097295f14931096a1dca3f2f86e5a30952f50530c5bf095b9af628"
+    },
+    {
+      "id": "ENM_LOTUS_IMP",
+      "path": "images/enemies/lotus_imp_sheet.png",
+      "cell": [
+        32,
+        32
+      ],
+      "distinct_frames": 4,
+      "colors": 47,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "e3d14390150386dd044793cb3f04318c747aadfea81c373a485ea9c591df7601"
+    },
+    {
+      "id": "ENM_REED_ARCHER",
+      "path": "images/enemies/reed_archer_sheet.png",
+      "cell": [
+        40,
+        40
+      ],
+      "distinct_frames": 4,
+      "colors": 47,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "cc2c8355d1175f53f9da9b8969f604c047f1c990ea1d83c829d93eb50c9606e2"
+    },
+    {
+      "id": "ENM_PAPER_FAMILIAR",
+      "path": "images/enemies/paper_familiar_sheet.png",
+      "cell": [
+        32,
+        32
+      ],
+      "distinct_frames": 4,
+      "colors": 47,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "08829d161fc1677e85044a9f84eedf78074a29153987fa99ece4c5e4916a155e"
+    },
+    {
+      "id": "ENM_MOON_SENTINEL",
+      "path": "images/enemies/moon_sentinel_sheet.png",
+      "cell": [
+        40,
+        40
+      ],
+      "distinct_frames": 4,
+      "colors": 47,
+      "binary_alpha": true,
+      "transparent_margin_px": 2,
+      "reproducible": true,
+      "sha256": "9d829ad1f1d2c1de04c42ea1bb5300b5d7d2db45006236a0ca5d3e681ae49305"
+    }
+  ],
+  "protected_existing_files": 290,
+  "protected_files_unchanged": true
+}

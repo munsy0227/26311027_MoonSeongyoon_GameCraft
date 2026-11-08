@@ -19,12 +19,50 @@ from build_week2_assets import centered, export_image, inspect_wav, make_sfx, ru
 class Week2AssetsTest(unittest.TestCase):
     def test_image_jobs_have_complete_sizes_and_sources(self):
         jobs = json.loads((ROOT / "art_sources/week2/asset_jobs.json").read_text())["jobs"]
-        self.assertEqual(len(jobs), 25)
-        self.assertEqual(len({j["path"] for j in jobs}), 25)
+        self.assertEqual(len(jobs), 31)
+        self.assertEqual(len({j["path"] for j in jobs}), 31)
         for job in jobs:
             self.assertTrue((ROOT / "art_sources/week2/generated" / (job["name"] + ".png")).is_file())
             if job["columns"] > 1:
                 self.assertEqual(job["size"], [job["cell"][0] * job["columns"], job["cell"][1]])
+
+    def test_stage_enemy_assets_are_distinct_and_animated(self):
+        names = (
+            "bloom_wisp", "thorn_fairy", "lotus_imp", "reed_archer",
+            "paper_familiar", "moon_sentinel",
+        )
+        silhouettes = set()
+        for name in names:
+            path = ROOT / "src/RebornBoss/resources/images/enemies" / f"{name}_sheet.png"
+            with Image.open(path) as image:
+                image = image.convert("RGBA")
+                cell = image.height
+                self.assertEqual(image.size, (cell * 4, cell))
+                frames = []
+                for column in range(4):
+                    frame = image.crop((column * cell, 0, (column + 1) * cell, cell))
+                    check_border(frame)
+                    self.assertIsNotNone(frame.getchannel("A").getbbox())
+                    frames.append(frame.tobytes())
+                self.assertGreater(len(set(frames)), 1, name)
+                silhouettes.add(hashlib.sha256(image.tobytes()).hexdigest())
+        self.assertEqual(len(silhouettes), len(names))
+
+    def test_boss_music_has_three_different_note_sequences(self):
+        from compose_game_music import compose_bgm
+
+        sequences = set()
+        for name in ("boss", "boss_vivian", "boss_eleanor"):
+            tracks = compose_bgm(name, 64)
+            notes = sorted(
+                (tick, event[1])
+                for channel, events in tracks.items() if channel != 9
+                for tick, event in events
+                if event[0] & 0xf0 == 0x90 and event[2] > 0
+            )
+            self.assertGreater(len({pitch for _, pitch in notes}), 7, name)
+            sequences.add(tuple(notes))
+        self.assertEqual(len(sequences), 3)
 
     def test_procedural_surfaces_keep_corners_and_export_without_cropping(self):
         jobs = json.loads((ROOT / "art_sources/week2/asset_jobs.json").read_text())["jobs"]

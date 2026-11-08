@@ -510,7 +510,7 @@ int ScenePlay::Update()
         {
             g_pApp->Resources().PlaySound(SoundId::MenuMove);
             if (m_stagePhase == StagePhase::Boss)
-                g_pApp->Resources().PlayBgm(SoundId::Boss);
+                g_pApp->Resources().PlayBgm(GetStageDefinition(m_stage).bossMusic);
         }
         if (m_stagePhase == StagePhase::Finished)
         {

@@ -17,14 +17,16 @@ RATE = 44100
 TPQ = 480
 BGM = [("BGM_MENU", "menu", 32), ("BGM_STAGE01", "stage01_forest", 64),
        ("BGM_STAGE02", "stage02_lake", 64), ("BGM_STAGE03", "stage03_shrine", 64),
-       ("BGM_BOSS", "boss", 64), ("BGM_ENDING", "ending", 32)]
+       ("BGM_BOSS", "boss", 64), ("BGM_ENDING", "ending", 32),
+       ("BGM_BOSS_VIVIAN", "boss_vivian", 64),
+       ("BGM_BOSS_ELEANOR", "boss_eleanor", 64)]
 SFX = [("SFX_SHOT", "player_shot", .10), ("SFX_ENEMY_HIT", "enemy_hit", .12),
        ("SFX_PLAYER_HIT", "player_hit", .32), ("SFX_EXPLOSION", "explosion", .45),
        ("SFX_BOMB", "bomb", .70), ("SFX_MENU_MOVE", "menu_move", .08),
        ("SFX_MENU_CONFIRM", "menu_confirm", .18), ("SFX_CLEAR", "stage_clear", 2.0),
        ("SFX_GAME_OVER", "game_over", 2.0)]
 PEAKS = {"menu": .43, "stage01_forest": .50, "stage02_lake": .47, "stage03_shrine": .50,
-         "boss": .53, "ending": .43, "player_shot": .09, "enemy_hit": .26,
+         "boss": .53, "boss_vivian": .48, "boss_eleanor": .53, "ending": .43, "player_shot": .09, "enemy_hit": .26,
          "player_hit": .43, "explosion": .45, "bomb": .60,
          "menu_move": .13, "menu_confirm": .23, "stage_clear": .50, "game_over": .38}
 

@@ -358,7 +358,7 @@ void CheckGameplay()
     scene.Tick(5.4F, 0, 0, false, false);
     assert(scene.m_stagePhase == ScenePlay::StagePhase::Waves && scene.m_mobs.size() == 4);
     assert(scene.m_player.Health() == 3);
-    for (MobType type : types)
+    for (MobType type : {MobType::Patrol, MobType::BloomWisp, MobType::Familiar, MobType::ThornFairy})
         assert(std::any_of(scene.m_mobs.begin(), scene.m_mobs.end(),
                           [type](const GameMob& mob) { return mob.Type() == type; }));
 
@@ -787,6 +787,120 @@ void CheckGameplay()
     assert(hurtBoss.Health() == 496);
     hurtBoss.Update(0.09F, hurtShots, 240, 520);
     assert(hurtBoss.m_hurtSeconds == 0 && hurtBoss.m_pose != 4);
+
+    {
+        // New enemies keep time-based movement, consume unsafe volleys, and leave usable space.
+        constexpr MobType additions[] = {
+            MobType::BloomWisp, MobType::ThornFairy, MobType::LotusImp,
+            MobType::ReedArcher, MobType::PaperFamiliar, MobType::MoonSentinel
+        };
+        constexpr float intervals[] = {1.25F, 1.4F, 1.3F, 1.5F, 1.2F, 1.3F};
+        // Sample beyond the 4.5s volley boundary to avoid float-rounding ambiguity.
+        for (int index = 0; index < 6; ++index)
+        {
+            const MobType type = additions[index];
+            GameMob mob30(240, type);
+            GameMob mob60(240, type);
+            BulletManager shots30;
+            BulletManager shots60;
+            assert(mob30.Health() > 3 && mob30.CellSize() == (index % 2 == 0 ? 32 : 40));
+            for (int frame = 0; frame < 138; ++frame)
+            {
+                mob30.Update(1.0F / 30, shots30, 240, 520);
+                assert(mob30.X() >= 32 && mob30.X() <= 448);
+            }
+            for (int frame = 0; frame < 276; ++frame)
+                mob60.Update(1.0F / 60, shots60, 240, 520);
+            assert(shots30.Count() >= 10 && shots30.Count() == shots60.Count());
+            assert(almostEqual(mob30.X(), mob60.X()) && almostEqual(mob30.Y(), mob60.Y()));
+            for (const auto& shot : shots30.Bullets())
+            {
+                assert(shot.team == BulletTeam::Enemy && std::isfinite(shot.velocityX) && std::isfinite(shot.velocityY));
+                assert(std::hypot(shot.velocityX, shot.velocityY) >= 99.99F);
+                assert(shot.x >= 0 && shot.x <= 480 && shot.y >= 0 && shot.y <= 600);
+                assert(520 - shot.y > 0 && std::hypot(240 - shot.x, 520 - shot.y) >= 95.99F);
+            }
+
+            GameMob cautious(240, type);
+            BulletManager cautiousShots;
+            const float interval = intervals[index];
+            cautious.Update(interval, cautiousShots, 240, -1000);
+            assert(cautiousShots.Count() == 0);
+            cautious.Update(0.1F, cautiousShots, 240, 520);
+            assert(cautiousShots.Count() == 0);
+            cautious.Update(interval - 0.1F, cautiousShots, 240, 520);
+            assert(cautiousShots.Count() >= 5 && cautiousShots.Count() <= 7);
+            GameMob below(240, type);
+            BulletManager belowShots;
+            below.Update(20, belowShots, 240, 1000);
+            assert(below.Outside() && belowShots.Count() == 0);
+            const float deadX = mob30.X();
+            const float deadY = mob30.Y();
+            const auto deadShots = shots30.Count();
+            assert(mob30.Damage(mob30.Health()) > 0 && mob30.Dead());
+            mob30.Update(20, shots30, 240, 520);
+            assert(mob30.X() == deadX && mob30.Y() == deadY && shots30.Count() == deadShots);
+        }
+
+        // Check safety at each hand, rather than only at the center of a paired volley.
+        for (MobType type : {MobType::ThornFairy, MobType::ReedArcher})
+        {
+            const float interval = type == MobType::ThornFairy ? 1.4F : 1.5F;
+            const float offset = type == MobType::ThornFairy ? 14.0F : 18.0F;
+            GameMob preview(240, type);
+            preview.Update(interval * 2);
+            const float targetX = preview.X() - offset - 80;
+            const float targetY = preview.Y() + preview.RenderSize() * 0.5F + 45;
+            GameMob paired(240, type);
+            BulletManager pairedShots;
+            paired.Update(interval, pairedShots, 240, -1000);
+            paired.Update(interval, pairedShots, targetX, targetY);
+            assert(pairedShots.Count() == 3);
+            for (const auto& shot : pairedShots.Bullets())
+                assert(almostEqual(shot.x, paired.X() + offset));
+        }
+
+        constexpr MobType oldOrder[3][6] = {
+            {MobType::Patrol, MobType::Familiar, MobType::Patrol,
+             MobType::Guardian, MobType::Familiar, MobType::Patrol},
+            {MobType::Familiar, MobType::Familiar, MobType::Patrol,
+             MobType::Familiar, MobType::Familiar, MobType::Guardian},
+            {MobType::Guardian, MobType::Familiar, MobType::Patrol,
+             MobType::Guardian, MobType::Familiar, MobType::Guardian}
+        };
+        constexpr SoundId bossMusic[] = {SoundId::Boss, SoundId::VivianBoss, SoundId::EleanorBoss};
+        for (int stage = 1; stage <= 3; ++stage)
+        {
+            const auto& definition = GetStageDefinition(stage);
+            const MobType firstNew = additions[(stage - 1) * 2];
+            const MobType secondNew = additions[(stage - 1) * 2 + 1];
+            int originalCount = 0;
+            int firstCount = 0;
+            int secondCount = 0;
+            for (const auto& spawn : definition.spawns)
+            {
+                assert(spawn.x >= 32 && spawn.x <= 448);
+                if (spawn.type == firstNew) ++firstCount;
+                else if (spawn.type == secondNew) ++secondCount;
+                else
+                {
+                    assert(originalCount < 6 && spawn.type == oldOrder[stage - 1][originalCount]);
+                    ++originalCount;
+                }
+            }
+            assert(definition.spawns.size() == 10 && originalCount == 6 && firstCount == 2 && secondCount == 2);
+            assert(definition.bossMusic == bossMusic[stage - 1]);
+            ScenePlay roster;
+            roster.m_stage = stage;
+            roster.Reset();
+            roster.m_stagePhase = ScenePlay::StagePhase::Waves;
+            roster.Tick(5.4F, 0, 0, false, false);
+            assert(roster.m_player.Health() == 3 && roster.m_stagePhase == ScenePlay::StagePhase::Waves);
+            for (MobType expected : {firstNew, secondNew})
+                assert(std::any_of(roster.m_mobs.begin(), roster.m_mobs.end(),
+                                  [expected](const GameMob& mob) { return mob.Type() == expected; }));
+        }
+    }
 
 }
 #endif

@@ -3,7 +3,10 @@
 class BulletManager;
 class GameResources;
 
-enum class MobType { Patrol, Familiar, Guardian };
+enum class MobType {
+    Patrol, Familiar, Guardian, BloomWisp, ThornFairy, LotusImp,
+    ReedArcher, PaperFamiliar, MoonSentinel
+};
 
 class GameMob : public GameCharacter
 {
@@ -15,7 +18,7 @@ public:
     void Update(float seconds);
     void Update(float seconds, BulletManager& bullets, float playerX, float playerY);
     void Render(const GameResources& resources) const;
-    int CellSize() const { return m_type == MobType::Guardian ? 40 : 32; }
+    int CellSize() const;
     float RenderSize() const { return CellSize() * RenderScale; }
     bool Outside() const { return m_y > 600.0F + RenderSize() * 0.5F; }
 
