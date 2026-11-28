@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <iterator>
 #include <numbers>
 #include <utility>
 
@@ -485,23 +486,63 @@ void CheckGameplay()
     scene.Tick(0.2F, 0, 0, false, false);
     assert(scene.m_score == 0 && scene.m_mobs.empty() && scene.m_pickups.size() >= 2);
 
-    // Drop thresholds are deterministic in checks; gameplay rolls uniformly from 0 to 99.
-    for (const int roll : {0, 4, 5, 9, 10, 99})
+    // Check every combination of live inventory and the uniform 0..99 roll.
+    constexpr int healthDropRates[] = {33, 25, 17, 8, 0};
+    constexpr int bombDropRates[] = {33, 26, 20, 13, 7, 0};
+    static_assert(std::size(healthDropRates) == GamePlayer::MaxHealth);
+    static_assert(std::size(bombDropRates) == GamePlayer::MaxBombs + 1);
+    for (int health = 1; health <= GamePlayer::MaxHealth; ++health)
     {
-        waves(scene);
-        scene.DropLoot(-1000, -1000, roll);
-        assert(scene.m_pickups.size() == static_cast<std::size_t>(roll < 10 ? 3 : 2));
-        assert(scene.m_pickups[0].type == ScenePlay::PickupType::Score);
-        assert(scene.m_pickups[1].type == ScenePlay::PickupType::Power);
-        if (roll < 10)
-            assert(scene.m_pickups[2].type == (roll < 5 ? ScenePlay::PickupType::Health : ScenePlay::PickupType::Bomb));
-        for (const auto& item : scene.m_pickups)
-            assert(item.x >= 14 && item.x <= 466 && item.y >= 14 && item.y <= 586);
-        scene.m_pickups.clear();
-        scene.DropLoot(1000, 1000, roll);
-        for (const auto& item : scene.m_pickups)
-            assert(item.x >= 14 && item.x <= 466 && item.y >= 14 && item.y <= 586);
+        for (int bombs = 0; bombs <= GamePlayer::MaxBombs; ++bombs)
+        {
+            waves(scene);
+            if (scene.m_player.Health() > health)
+            {
+                assert(scene.m_player.Damage(scene.m_player.Health() - health) > 0);
+            }
+            while (scene.m_player.Health() < health)
+            {
+                assert(scene.m_player.Heal());
+            }
+            while (scene.m_player.Bombs() > bombs)
+            {
+                assert(scene.m_player.UseBomb());
+            }
+            while (scene.m_player.Bombs() < bombs)
+            {
+                assert(scene.m_player.AddBomb());
+            }
+
+            int healthDrops = 0;
+            int bombDrops = 0;
+            for (int roll = 0; roll < 100; ++roll)
+            {
+                scene.m_pickups.clear();
+                const float edge = roll % 2 == 0 ? -1000.0F : 1000.0F;
+                scene.DropLoot(edge, edge, roll);
+                assert(scene.m_pickups.size() == 2 || scene.m_pickups.size() == 3);
+                assert(scene.m_pickups[0].type == ScenePlay::PickupType::Score);
+                assert(scene.m_pickups[1].type == ScenePlay::PickupType::Power);
+                if (scene.m_pickups.size() == 3)
+                {
+                    const auto type = scene.m_pickups[2].type;
+                    assert(type == ScenePlay::PickupType::Health || type == ScenePlay::PickupType::Bomb);
+                    healthDrops += type == ScenePlay::PickupType::Health;
+                    bombDrops += type == ScenePlay::PickupType::Bomb;
+                }
+                for (const auto& item : scene.m_pickups)
+                {
+                    assert(item.x >= 14 && item.x <= 466 && item.y >= 14 && item.y <= 586);
+                }
+            }
+            assert(healthDrops == healthDropRates[health - 1]);
+            assert(bombDrops == bombDropRates[bombs]);
+        }
     }
+    waves(scene);
+    assert(scene.m_player.Damage(GamePlayer::MaxHealth) > 0 && scene.m_player.Dead());
+    scene.DropLoot(240, 300, 0);
+    assert(scene.m_pickups.size() == 2);
     waves(scene);
     scene.m_pickups.push_back({scene.m_player.X() + 22.01F, scene.m_player.Y(), ScenePlay::PickupType::Score});
     scene.UpdatePickups(0);

@@ -337,10 +337,27 @@ void ScenePlay::DropLoot(float x, float y, int roll)
     y = std::clamp(y, 24.0F, 564.0F);
     m_pickups.push_back({x - 14.0F, y, PickupType::Score});
     m_pickups.push_back({x + 14.0F, y, PickupType::Power});
-    if (roll < 5)
+    if (m_player.Dead())
+    {
+        return;
+    }
+
+    const auto chance = [](int current, int maximum, int minimum)
+    {
+        constexpr int maxChance = 33;
+        const int range = maximum - minimum;
+        return (maxChance * (maximum - current) + range / 2) / range;
+    };
+    const int healthChance = chance(m_player.Health(), GamePlayer::MaxHealth, 1);
+    const int bombChance = chance(m_player.Bombs(), GamePlayer::MaxBombs, 0);
+    if (roll < healthChance)
+    {
         m_pickups.push_back({x, y + 16.0F, PickupType::Health});
-    else if (roll < 10)
+    }
+    else if (roll < healthChance + bombChance)
+    {
         m_pickups.push_back({x, y + 16.0F, PickupType::Bomb});
+    }
 }
 
 void ScenePlay::UpdatePickups(float seconds)
