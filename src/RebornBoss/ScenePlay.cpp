@@ -659,7 +659,6 @@ int ScenePlay::Render()
             }
             else
             {
-                resources.Rect(item.x - 14, item.y - 14, 28, 28, 0xE01A2030);
                 resources.Draw(item.type == PickupType::Health ? ImageId::Life : ImageId::Bomb,
                                item.x - 12, item.y - 12);
             }
