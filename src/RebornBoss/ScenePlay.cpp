@@ -9,6 +9,8 @@
 
 namespace
 {
+    constexpr float WaveDurationSeconds = 90.0F;
+
     enum class Speaker { Leon, Lillian, Vivian, Eleanor };
     struct DialogueLine { Speaker speaker; const char* line1; const char* line2; };
     struct SpeakerInfo { const char* name; ImageId portrait; };
@@ -426,7 +428,7 @@ void ScenePlay::Step(float seconds, float directionX, float directionY, bool slo
     Collide();
     if (m_stagePhase == StagePhase::Waves || m_stagePhase == StagePhase::Boss)
         UpdatePickups(seconds);
-    if (m_stagePhase == StagePhase::Waves && m_waveSeconds >= 90.0F)
+    if (m_stagePhase == StagePhase::Waves && m_waveSeconds >= WaveDurationSeconds)
     {
         m_mobs.clear();
         m_bullets.ClearEnemy();
@@ -615,69 +617,101 @@ int ScenePlay::Render()
             resources.DrawFrame(ImageId::BombEffect, std::min(5, static_cast<int>((0.36F - m_bombEffectSeconds) / 0.06F)),
                                 0, 128, 128, m_player.X() - 64.0F, m_player.Y() - 64.0F);
         }
-        // Draw the sidebar after combat effects so their sprites stay inside the playfield.
+        // Draw the sidebar after the effects so sprites stay inside the playfield.
         resources.DrawFrame(ImageId::Title, 1, 0, 480, 600, 480, 0);
-        resources.Rect(480, 0, 480, 600, 0xDC0E111A);
-        resources.Draw(ImageId::LeonArt, 688, 244, 0.35F, 0xB0FFFFFF);
-        resources.Rect(480, 0, 1, 600, 0x80454B69);
-        Text(520, 32, "REBORNBOSS", UIColor::Muted, FontStyle::Caption);
-        Text(520, 72, stage.name, UIColor::Text, FontStyle::Heading);
-        std::snprintf(number, sizeof(number), "STAGE %02d / %s", m_stage, stage.bossName);
-        Text(520, 115, number, UIColor::Muted, FontStyle::Caption);
-        resources.Rect(520, 152, 392, 1, UIColor::Border);
-        Text(520, 176, "SCORE", UIColor::Muted, FontStyle::Caption);
-        std::snprintf(number, sizeof(number), "%07d", m_score);
-        Text(520, 204, number, UIColor::Text, FontStyle::Title);
-        Text(520, 280, "LIFE", UIColor::Muted, FontStyle::Caption);
-        Text(520, 326, "BOMB", UIColor::Muted, FontStyle::Caption);
+        resources.Rect(480, 0, 480, 600, 0xF00E111A);
+        resources.Draw(ImageId::LeonArt, 688, 244, 0.35F, 0x38FFFFFF);
+        resources.Rect(480, 0, 1, 600, UIColor::Border);
+        std::snprintf(number, sizeof(number), "스테이지 %02d", m_stage);
+        Text(520, 30, number, UIColor::Accent, FontStyle::Caption);
+        Text(520, 58, stage.name, UIColor::Text, FontStyle::Heading);
+        resources.Rect(520, 110, 392, 1, UIColor::Border);
+
+        const int life = m_player.Health();
+        const int bombs = m_player.Bombs();
+        Text(520, 130, "생명");
+        Text(520, 177, "폭탄");
         for (int i = 0; i < GamePlayer::MaxHealth; ++i)
-            resources.Draw(ImageId::Life, 608.0F + i * 32.0F, 278, 1.0F,
-                           i < m_player.Health() ? 0xFFFFFFFF : 0x35FFFFFF);
+        {
+            resources.Draw(ImageId::Life, 624.0F + i * 32.0F, 129, 1.0F,
+                           i < life ? 0xFFFFFFFF : 0x35FFFFFF);
+        }
         for (int i = 0; i < GamePlayer::MaxBombs; ++i)
-            resources.Draw(ImageId::Bomb, 608.0F + i * 32.0F, 324, 1.0F,
-                           i < m_player.Bombs() ? 0xFFFFFFFF : 0x35FFFFFF);
-        resources.Rect(520, 372, 176, 1, UIColor::Border);
-        Text(520, 398, "TIME", UIColor::Muted, FontStyle::Caption);
+        {
+            resources.Draw(ImageId::Bomb, 624.0F + i * 32.0F, 176, 1.0F,
+                           i < bombs ? 0xFFFFFFFF : 0x35FFFFFF);
+        }
+        std::snprintf(number, sizeof(number), "%d / %d", life, GamePlayer::MaxHealth);
+        Text(816, 131, number, UIColor::Text, FontStyle::Caption);
+        std::snprintf(number, sizeof(number), "%d / %d", bombs, GamePlayer::MaxBombs);
+        Text(816, 178, number, UIColor::Text, FontStyle::Caption);
+
+        resources.Rect(520, 226, 392, 125, UIColor::Background);
+        resources.Rect(520, 226, 392, 1, UIColor::Border);
+        resources.Rect(520, 350, 392, 1, UIColor::Border);
+        if (m_stagePhase == StagePhase::Waves)
+        {
+            Text(536, 246, "일반 적 구간", UIColor::Text, FontStyle::Heading);
+            Text(536, 286, "구간 진행도", UIColor::Muted, FontStyle::Caption);
+            const float progress = std::clamp(m_waveSeconds / WaveDurationSeconds, 0.0F, 1.0F);
+            resources.Rect(536, 321, 360, 8, UIColor::Border);
+            resources.Rect(536, 321, 360 * progress, 8, UIColor::Accent);
+        }
+        else if (m_stagePhase == StagePhase::Boss)
+        {
+            Text(536, 246, stage.bossName, UIColor::Text, FontStyle::Heading);
+            Text(536, 286, stage.patternNames[m_boss.PhaseTwo() ? 1 : 0], UIColor::Accent, FontStyle::Caption);
+            Text(816, 286, "보스 체력", UIColor::Muted, FontStyle::Caption);
+            const float health = static_cast<float>(m_boss.Health()) / GameBossMob::MaxHealth;
+            resources.Rect(536, 321, 360, 8, UIColor::Border);
+            resources.Rect(536, 321, 360 * std::clamp(health, 0.0F, 1.0F), 8, UIColor::Accent);
+        }
+        else if (m_stagePhase == StagePhase::BossIntro)
+        {
+            Text(536, 246, "보스 등장", UIColor::Text, FontStyle::Heading);
+            Text(536, 286, stage.bossName, UIColor::Muted, FontStyle::Caption);
+        }
+        else
+        {
+            const char* status = "도입 대사";
+            if (m_cleared)
+                status = "스테이지 클리어";
+            else if (m_stagePhase == StagePhase::Finished)
+                status = "전투 종료";
+            Text(536, 246, status, UIColor::Text, FontStyle::Heading);
+        }
+
+        Text(520, 373, "점수", UIColor::Muted, FontStyle::Caption);
+        std::snprintf(number, sizeof(number), "%07d", m_score);
+        Text(520, 398, number, UIColor::Text, FontStyle::Title);
+        Text(520, 460, "전투 시간", UIColor::Muted, FontStyle::Caption);
         const int elapsed = static_cast<int>(m_elapsedSeconds);
         std::snprintf(number, sizeof(number), "%02d:%02d", elapsed / 60, elapsed % 60);
-        Text(520, 428, number, UIColor::Text, FontStyle::Body);
-        resources.Rect(728, 390, 192, 80, 0xB00E111A);
-        Text(736, 398, "POWER", UIColor::Muted, FontStyle::Caption);
+        Text(520, 488, number);
+
+        resources.Rect(728, 451, 184, 88, 0xE00E111A);
+        Text(736, 460, "파워", UIColor::Muted, FontStyle::Caption);
         std::snprintf(number, sizeof(number), "%d / %d", m_player.Power(), GamePlayer::MaxPower);
-        Text(736, 428, number, UIColor::Text, FontStyle::Body);
+        Text(736, 488, number);
         if (m_player.Power() == GamePlayer::MaxPower)
-            Text(812, 430, "MAX", UIColor::Accent, FontStyle::Caption);
+            Text(812, 490, "최대", UIColor::Accent, FontStyle::Caption);
         else
         {
             std::snprintf(number, sizeof(number), "P %d/%d",
                           m_player.PowerPoints() % GamePlayer::PowerPerLevel, GamePlayer::PowerPerLevel);
-            Text(812, 430, number, UIColor::Muted, FontStyle::Caption);
+            Text(812, 490, number, UIColor::Muted, FontStyle::Caption);
         }
         for (int i = 0; i < GamePlayer::MaxPower; ++i)
         {
             const float fill = std::clamp((m_player.PowerPoints() - i * GamePlayer::PowerPerLevel)
                                           / static_cast<float>(GamePlayer::PowerPerLevel), 0.0F, 1.0F);
-            resources.Rect(736.0F + i * 44.0F, 461, 36, 4, UIColor::Border);
-            resources.Rect(736.0F + i * 44.0F, 461, 36 * fill, 4, UIColor::Accent);
-        }
-        const bool boss = m_stagePhase == StagePhase::Boss || m_stagePhase == StagePhase::BossIntro;
-        Text(520, 488, m_cleared ? "STAGE CLEAR" : boss ? "BOSS BATTLE" : "WAVES", UIColor::Muted, FontStyle::Caption);
-        if (!boss)
-        {
-            resources.Rect(520, 522, 176, 3, UIColor::Border);
-            resources.Rect(520, 522, 176.0F * std::clamp(m_waveSeconds / 90.0F, 0.0F, 1.0F), 3, UIColor::Accent);
+            resources.Rect(736.0F + i * 44.0F, 522, 36, 4, UIColor::Border);
+            resources.Rect(736.0F + i * 44.0F, 522, 36 * fill, 4, UIColor::Accent);
         }
         Text(520, 560, "Esc  일시정지", UIColor::Muted, FontStyle::Caption);
-        if (m_stagePhase == StagePhase::Boss)
-        {
-            resources.Rect(0, 0, 480, 64, 0xC0080D17);
-            std::snprintf(number, sizeof(number), "%s · %s", stage.bossName, stage.patternNames[m_boss.PhaseTwo() ? 1 : 0]);
-            Text(24, 14, number, UIColor::Text, FontStyle::Caption);
-            resources.Rect(24, 46, 432, 4, UIColor::Border);
-            resources.Rect(24, 46, 432.0F * m_boss.Health() / GameBossMob::MaxHealth, 4, UIColor::Accent);
-        }
     }
-    if (DialogueCount() > 0)
+    const int dialogueCount = DialogueCount();
+    if (dialogueCount > 0)
     {
         const auto& line = m_stagePhase == StagePhase::Intro ? IntroDialogue[m_stage - 1][m_dialogueIndex]
             : m_stagePhase == StagePhase::BossIntro ? BossDialogue[m_stage - 1][m_dialogueIndex]
@@ -691,9 +725,12 @@ int ScenePlay::Render()
         resources.Rect(224, 458, 672, 1, UIColor::Border);
         Text(224, 478, line.line1, UIColor::Text, FontStyle::Body);
         Text(224, 510, line.line2, UIColor::Text, FontStyle::Body);
-        Text(224, 550, newClassic ? "Enter 다음 대사 · Ctrl / ; 빠르게 넘기기" : "Enter 다음 대사",
-             UIColor::Muted, FontStyle::Caption);
-        std::snprintf(number, sizeof(number), "%02d / %02d", m_dialogueIndex + 1, DialogueCount());
+        const bool lastEndingLine = m_stagePhase == StagePhase::Ending && m_dialogueIndex + 1 == dialogueCount;
+        Text(224, 550, lastEndingLine ? "Enter  결과 보기" : "Enter  다음 대사",
+             UIColor::Text, FontStyle::Caption);
+        if (newClassic)
+            Text(460, 550, "Ctrl / ; 누르기  빠르게 넘기기", UIColor::Muted, FontStyle::Caption);
+        std::snprintf(number, sizeof(number), "%02d / %02d", m_dialogueIndex + 1, dialogueCount);
         Text(824, 550, number, UIColor::Muted, FontStyle::Caption);
     }
     if (m_paused)
@@ -704,23 +741,29 @@ int ScenePlay::Render()
         constexpr const char* labels[] = {"계속하기", "처음부터 다시", "스테이지 선택", "타이틀로"};
         for (int i = 0; i < 4; ++i)
             MenuItem(96, 210 + i * 68, labels[i], m_selected == i, 344);
-        Text(560, 140, "조작", UIColor::Text, FontStyle::Heading);
-        resources.Rect(560, 188, 304, 1, UIColor::Border);
-        const char* keys[] = {newClassic ? "방향키/WASD" : "방향키",
-                              newClassic ? "Z / J" : "Z",
-                              newClassic ? "Shift/Space/L" : "Shift",
-                              newClassic ? "X / K" : "X"};
-        constexpr const char* actions[] = {"이동 / 텐키", "사격 / 결정", "저속 / 중심점", "폭탄 / 취소"};
+        Text(536, 140, "전투 조작", UIColor::Text, FontStyle::Heading);
+        resources.Rect(536, 188, 376, 1, UIColor::Border);
+        const char* keys[] = {
+            newClassic ? "방향키 / 숫자패드 / WASD" : "방향키 / 숫자패드",
+            newClassic ? "Z / J" : "Z",
+            newClassic ? "X / K" : "X",
+            newClassic ? "Shift / Space / L" : "Shift"
+        };
+        constexpr const char* actions[] = {"이동", "사격", "폭탄", "저속 이동"};
         for (int i = 0; i < 4; ++i)
         {
-            Text(560, 224 + i * 44, keys[i], UIColor::Accent, FontStyle::Caption);
-            Text(720, 224 + i * 44, actions[i], UIColor::Text, FontStyle::Caption);
+            Text(536, 207 + i * 38, actions[i], UIColor::Text, FontStyle::Caption);
+            Text(652, 207 + i * 38, keys[i], UIColor::Accent, FontStyle::Caption);
         }
-        Text(560, 410, "초록: 점수 · P: 파워", UIColor::Muted, FontStyle::Caption);
-        Text(560, 444, "작은 중심점으로 탄막을 피하세요.", UIColor::Muted, FontStyle::Caption);
+        resources.Rect(536, 363, 376, 1, UIColor::Border);
+        Text(536, 382, "Enter  다음 대사", UIColor::Muted, FontStyle::Caption);
         if (newClassic)
-            Text(560, 492, "R 재도전 · Q 타이틀", UIColor::Muted, FontStyle::Caption);
-        Text(96, 536, newClassic ? "Z / J / Enter 선택 · X / K / Esc 계속" : "Z로 선택 · X / Esc로 계속", UIColor::Muted, FontStyle::Caption);
+        {
+            Text(536, 416, "Ctrl / ; 누르기  대사 빠르게 넘기기", UIColor::Muted, FontStyle::Caption);
+            Text(536, 450, "R  재도전    Q  타이틀", UIColor::Muted, FontStyle::Caption);
+        }
+        Text(96, 536, newClassic ? "Z / J / Enter  결정    X / K / Esc  계속"
+                                 : "Z  결정    X / Esc  계속", UIColor::Muted, FontStyle::Caption);
     }
     return 0;
 }

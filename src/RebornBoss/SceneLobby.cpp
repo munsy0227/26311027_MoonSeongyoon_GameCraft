@@ -38,8 +38,10 @@ int SceneLobby::Render()
     constexpr ImageId characters[] = {
         ImageId::LillianArt, ImageId::VivianArt, ImageId::EleanorArt
     };
+    const int unlockedStage = g_pApp->UnlockedStage();
+    const bool selectedUnlocked = m_selected < unlockedStage;
     resources.Draw(characters[m_selected], 550, 35, 0.56F,
-                   m_selected < g_pApp->UnlockedStage() ? 0xFFFFFFFF : 0xFFB0B0B0);
+                   selectedUnlocked ? 0xFFFFFFFF : 0xFFB0B0B0);
     Text(64, 48, "스테이지 선택", UIColor::Text, FontStyle::Title);
     Text(64, 112, "수호자의 영역으로", UIColor::Muted, FontStyle::Caption);
     resources.Rect(64, 152, 96, 1, 0x80A99CFF);
@@ -50,11 +52,13 @@ int SceneLobby::Render()
     for (int i = 0; i < 3; ++i)
     {
         const auto& stage = GetStageDefinition(i + 1);
-        const int y = 182 + i * 108;
+        const int y = 174 + i * 102;
         const bool selected = i == m_selected;
-        const bool unlocked = i < g_pApp->UnlockedStage();
+        const bool unlocked = i < unlockedStage;
         if (selected)
-            resources.Rect(72, y + 17.0F, 14, 2, UIColor::Accent);
+        {
+            DrawMenuFocus(64, y - 6, 376.0F);
+        }
         Text(100, y + 6, numbers[i], selected ? UIColor::Accent : UIColor::Muted, FontStyle::Caption);
         Text(148, y, stage.name, selected ? UIColor::Text : UIColor::Muted, FontStyle::Heading);
         Text(148, y + 38, stage.bossName, UIColor::Muted, FontStyle::Caption);
@@ -65,13 +69,20 @@ int SceneLobby::Render()
         if (i != 2)
             resources.Rect(148, y + 94.0F, 280, 1, 0x5039425A);
     }
+    if (!selectedUnlocked)
+    {
+        if (m_lockedNotice)
+        {
+            Text(64, 474, "아직 잠겨 있습니다.", UIColor::Danger, FontStyle::Caption);
+        }
+        Text(64, 503, requirements[m_selected], UIColor::Text, FontStyle::Caption);
+    }
+
     const bool remake = GetGameInput()->IsNewClassic();
-    const bool unlocked = m_selected < g_pApp->UnlockedStage();
-    const char* notice = unlocked ? (remake ? "Z / J / Enter로 시작" : "Z로 시작")
-                                  : requirements[m_selected];
-    Text(64, 516, notice, m_lockedNotice ? UIColor::Accent : UIColor::Muted, FontStyle::Caption);
-    Text(64, 556, remake ? "방향키 / WASD / Num 선택 · Z / J / Enter 결정 · X / K / Esc 취소"
-                         : "방향키 / Num으로 선택 · Z로 시작 · X / Esc로 돌아가기",
+    resources.Rect(64, 535, 376, 1, UIColor::Border);
+    Text(64, 548, remake ? "방향키 / 숫자패드 / WASD 선택" : "방향키 / 숫자패드 선택",
          UIColor::Muted, FontStyle::Caption);
+    Text(64, 574, remake ? "Z / J / Enter 시작 · X / K / Esc 타이틀" : "Z 시작 · X / Esc 타이틀",
+         UIColor::Text, FontStyle::Caption);
     return 0;
 }

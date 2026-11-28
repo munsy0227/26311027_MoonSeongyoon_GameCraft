@@ -21,15 +21,19 @@ void GameScene::MenuBackground() const
     }
 }
 
-void GameScene::MenuItem(int x, int y, const char* label, bool selected, float width) const
+void GameScene::DrawMenuFocus(int x, int y, float width) const
 {
     const auto& resources = g_pApp->Resources();
+    resources.Rect(static_cast<float>(x), static_cast<float>(y), width, 44, 0xFF29243A);
+    resources.Rect(static_cast<float>(x), y + 8.0F, 3, 28, UIColor::Accent);
+}
+void GameScene::MenuItem(int x, int y, const char* label, bool selected, float width) const
+{
     if (selected)
     {
-        resources.Rect(static_cast<float>(x), y + 20.0F, 14, 2, UIColor::Accent);
-        resources.Rect(x + 30.0F, y + 40.0F, width * 0.16F, 1, 0x80A99CFF);
+        DrawMenuFocus(x, y, width);
     }
-    Text(x + 30, y + 7, label, selected ? UIColor::Accent : UIColor::Muted);
+    Text(x + 30, y + 10, label, selected ? UIColor::Text : UIColor::Muted);
 }
 
 bool GameScene::MoveSelection(int& selected, int count) const
