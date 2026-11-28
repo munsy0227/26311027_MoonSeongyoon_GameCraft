@@ -181,6 +181,73 @@ int ScenePlay::Destroy()
     return 0;
 }
 
+bool ScenePlay::ApplyFullCheat()
+{
+    if (m_cleared || m_stagePhase == StagePhase::Finished || m_player.Dead())
+    {
+        return false;
+    }
+    m_player.ApplyFullCheat();
+    return true;
+}
+
+bool ScenePlay::SkipToBossForCheat()
+{
+    if (m_stagePhase != StagePhase::Intro && m_stagePhase != StagePhase::Waves)
+    {
+        return false;
+    }
+    StartBossIntro();
+    return true;
+}
+
+bool ScenePlay::DefeatBossForCheat()
+{
+    if ((m_stagePhase != StagePhase::BossIntro && m_stagePhase != StagePhase::Boss) || m_boss.Dead())
+    {
+        return false;
+    }
+    m_boss.Damage(m_boss.Health());
+    BeginBossDefeat();
+    return true;
+}
+
+void ScenePlay::StartBossIntro()
+{
+    m_mobs.clear();
+    m_bullets.ClearEnemy();
+    m_stagePhase = StagePhase::BossIntro;
+    m_dialogueIndex = 0;
+    m_dialogueReady = false;
+    m_fastDialogueSeconds = 0.0F;
+}
+
+void ScenePlay::BeginBossDefeat()
+{
+    m_score += 5000;
+    m_effects.push_back({m_boss.X(), m_boss.Y()});
+    m_bullets.Clear();
+    m_mobs.clear();
+    m_boss.BeginDefeat();
+    m_cleared = true;
+    m_stagePhase = StagePhase::BossDefeat;
+    m_clearSeconds = 0.0F;
+    m_hitEffectSeconds = m_bombEffectSeconds = 0.0F;
+}
+
+void ScenePlay::CommitStageClear()
+{
+    if (!m_cleared || m_clearCommitted)
+    {
+        return;
+    }
+    m_clearCommitted = true;
+    m_saveFailed = !g_pApp->CompleteStage(m_stage);
+    auto& resources = g_pApp->Resources();
+    resources.StopBgm();
+    resources.PlaySound(SoundId::Clear);
+}
+
 void ScenePlay::Finish(bool cleared)
 {
     m_cleared = cleared;
@@ -313,15 +380,7 @@ void ScenePlay::Collide()
     // 동시 마지막 피격과 반피 전환보다 보스 처치를 먼저 확정한다.
     if (m_stagePhase == StagePhase::Boss && m_boss.Dead())
     {
-        m_score += 5000;
-        m_effects.push_back({m_boss.X(), m_boss.Y()});
-        m_bullets.Clear();
-        m_mobs.clear();
-        m_boss.BeginDefeat();
-        m_cleared = true;
-        m_stagePhase = StagePhase::BossDefeat;
-        m_clearSeconds = 0.0F;
-        m_hitEffectSeconds = m_bombEffectSeconds = 0.0F;
+        BeginBossDefeat();
     }
     else if (m_player.Dead())
         Finish(false);
@@ -447,12 +506,7 @@ void ScenePlay::Step(float seconds, float directionX, float directionY, bool slo
         UpdatePickups(seconds);
     if (m_stagePhase == StagePhase::Waves && m_waveSeconds >= WaveDurationSeconds)
     {
-        m_mobs.clear();
-        m_bullets.ClearEnemy();
-        m_stagePhase = StagePhase::BossIntro;
-        m_dialogueIndex = 0;
-        m_dialogueReady = false;
-        m_fastDialogueSeconds = 0.0F;
+        StartBossIntro();
     }
 }
 
@@ -481,6 +535,8 @@ bool ScenePlay::Tick(float seconds, float directionX, float directionY, bool slo
 
 int ScenePlay::Update()
 {
+    // The console may have resolved the fight while scene updates were suspended.
+    CommitStageClear();
     const auto* input = GetGameInput();
     if (input->Pressed(VK_ESCAPE))
     {
@@ -554,13 +610,7 @@ int ScenePlay::Update()
     if (m_events & EnemyDown) resources.PlaySound(SoundId::EnemyDown);
     if (m_events & Bomb) resources.PlaySound(SoundId::Bomb);
     if (m_events & ItemCollected) resources.PlaySound(SoundId::MenuMove);
-    if (m_cleared && !m_clearCommitted)
-    {
-        m_clearCommitted = true;
-        m_saveFailed = !g_pApp->CompleteStage(m_stage);
-        resources.StopBgm();
-        resources.PlaySound(SoundId::Clear);
-    }
+    CommitStageClear();
     if (m_stagePhase == StagePhase::Finished)
     {
         g_pApp->SetResult({m_cleared, m_score, m_elapsedSeconds, m_stage, m_saveFailed});

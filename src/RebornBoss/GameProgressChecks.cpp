@@ -20,6 +20,23 @@ void CheckProgress(App& app)
     assert(app.SelectedStage() == lastSelected);
     assert(app.SelectStage(selected));
 
+    const int savedStage = app.UnlockedStage();
+    app.ExecuteCheatCommand("invalid");
+    app.ExecuteCheatCommand("full");
+    app.ExecuteCheatCommand("boss");
+    app.ExecuteCheatCommand("killboss");
+    assert(app.UnlockedStage() == savedStage && app.SelectedStage() == selected);
+    app.ExecuteCheatCommand("unlockall");
+    assert(app.UnlockedStage() == 3 && app.SelectStage(3));
+    assert(app.m_progress.UnlockedStage() == savedStage);
+    if (savedStage < 3)
+    {
+        assert(app.CompleteStage(3) && app.m_progress.UnlockedStage() == savedStage);
+    }
+    assert(!app.CompleteStage(0) && !app.CompleteStage(4));
+    app.m_cheatUnlockAll = false;
+    assert(app.UnlockedStage() == savedStage && app.SelectStage(selected));
+
     for (int stage = 1; stage <= 3; ++stage)
     {
         const auto& definition = GetStageDefinition(stage);

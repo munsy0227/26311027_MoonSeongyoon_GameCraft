@@ -19,6 +19,7 @@ public:
     void Update(float seconds, float directionX, float directionY, bool slow, bool shooting);
     void Render(const GameResources& resources) const;
     int Damage(int damage) override;
+    void ApplyFullCheat();
     bool UseBomb();
     bool Heal();
     bool AddBomb();
@@ -37,4 +38,5 @@ private:
     int m_powerPoints{};
     int m_row{};
     bool m_slow{};
+    bool m_cheatInvulnerable{};
 };

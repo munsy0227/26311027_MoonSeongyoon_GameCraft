@@ -1,5 +1,7 @@
 #pragma once
 #include <memory>
+#include <string>
+#include <string_view>
 #include <vector>
 #include "GameTime.h"
 #include "GameInput.h"
@@ -30,7 +32,7 @@ public:
     void ChangeScene(GAME_PHASE nextScene);
     float DeltaSeconds() const;
     int SelectedStage() const { return m_selectedStage; }
-    int UnlockedStage() const { return m_progress.UnlockedStage(); }
+    int UnlockedStage() const { return m_cheatUnlockAll ? 3 : m_progress.UnlockedStage(); }
     bool SelectStage(int stage);
     bool CompleteStage(int stage);
     GameResources& Resources() { return m_resources; }
@@ -38,6 +40,11 @@ public:
     void SetResult(StageResult result) { m_result = result; }
 
 private:
+    friend void CheckProgress(App& app);
+    bool UpdateCheatConsole();
+    const char* ExecuteCheatCommand(std::string_view command);
+    void RenderCheatConsole() const;
+
     GraphicEngine::GAME_WINDOW m_gameWin{120, 50, 960, 600, "RebornBoss", true, 1.0F};
     GraphicEngine m_graphicEngine{};
     GameTime m_gameTime{};
@@ -47,10 +54,16 @@ private:
     GameScene* m_pGameScene{};
     StageResult m_result{};
     GameProgress m_progress;
+    std::string m_cheatCommand;
+    const char* m_cheatFeedback{};
     int m_selectedStage{1};
     int m_loopError{};
     bool m_graphicsReady{};
     bool m_sceneChanged{};
+    bool m_cheatConsoleOpen{};
+    bool m_cheatReleasePending{};
+    bool m_cheatShortcutDown{};
+    bool m_cheatUnlockAll{};
     GAME_PHASE m_sceneCurrent{SCENE_BEGIN};
     GAME_PHASE m_sceneNext{SCENE_BEGIN};
 };

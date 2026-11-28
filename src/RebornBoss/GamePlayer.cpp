@@ -53,12 +53,18 @@ void GamePlayer::Update(float seconds, float directionX, float directionY, bool 
 
 int GamePlayer::Damage(int damage)
 {
-    if (m_invulnerabilitySeconds > 0.0F)
+    if (m_cheatInvulnerable || m_invulnerabilitySeconds > 0.0F)
         return 0;
     const int applied = GameCharacter::Damage(damage);
     if (applied > 0)
         m_invulnerabilitySeconds = 1.5F;
     return applied;
+}
+
+void GamePlayer::ApplyFullCheat()
+{
+    m_powerPoints = MaxPowerPoints;
+    m_cheatInvulnerable = true;
 }
 
 bool GamePlayer::UseBomb()

@@ -14,6 +14,9 @@ public:
     int Destroy() override;
     int Update() override;
     int Render() override;
+    bool ApplyFullCheat();
+    bool SkipToBossForCheat();
+    bool DefeatBossForCheat();
 
 private:
     friend void CheckGameplay();
@@ -24,6 +27,9 @@ private:
     struct ScorePopup { float x; float y; float age{}; };
     struct Effect { float x; float y; float age{}; };
     void Reset();
+    void StartBossIntro();
+    void BeginBossDefeat();
+    void CommitStageClear();
     bool Tick(float seconds, float directionX, float directionY, bool slow,
               bool shooting, bool bombPressed = false);
     void Step(float seconds, float directionX, float directionY, bool slow, bool shooting);

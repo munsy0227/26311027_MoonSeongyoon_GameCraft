@@ -731,6 +731,47 @@ void CheckGameplay()
             assert(play.UpdateDialogue(0.01F, true, true, false));
         }
     };
+    {
+        ScenePlay cheat;
+        cheat.m_stage = 3;
+        cheat.Reset();
+        assert(!cheat.DefeatBossForCheat());
+        assert(cheat.m_player.Damage(1) == 1 && cheat.m_player.UseBomb());
+        assert(cheat.ApplyFullCheat() && cheat.m_player.Power() == GamePlayer::MaxPower);
+        cheat.m_player.Update(60, 0, 0, false, false);
+        assert(cheat.m_player.InvulnerabilitySeconds() == 0);
+        assert(cheat.m_player.Damage(20) == 0);
+        assert(cheat.m_player.Health() == 2 && cheat.m_player.Bombs() == 2);
+        cheat.m_mobs.emplace_back(240);
+        cheat.m_bullets.Add(enemyBullet(240, 200));
+        assert(cheat.SkipToBossForCheat());
+        assert(cheat.m_mobs.empty() && cheat.m_bullets.Count() == 0);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::BossIntro && cheat.DialogueCount() == 14);
+        assert(!cheat.SkipToBossForCheat() && cheat.m_elapsedSeconds == 0);
+
+        cheat.m_paused = true;
+        assert(cheat.DefeatBossForCheat());
+        assert(cheat.m_boss.Dead() && cheat.m_cleared && cheat.m_paused);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::BossDefeat && cheat.m_score == 5000);
+        assert(!cheat.DefeatBossForCheat() && !cheat.ApplyFullCheat());
+        cheat.UpdatePresentation(2);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::BossDefeat);
+        cheat.m_paused = false;
+        cheat.UpdatePresentation(2);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::ClearDialogue);
+        advanceAll(cheat);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::Ending);
+        advanceAll(cheat);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::Finished && cheat.m_score == 5000);
+
+        cheat.Reset();
+        assert(cheat.m_player.Power() == 0 && cheat.m_player.Damage(1) == 1);
+        advanceAll(cheat);
+        assert(cheat.SkipToBossForCheat());
+        advanceAll(cheat);
+        assert(cheat.m_stagePhase == ScenePlay::StagePhase::Boss && cheat.DefeatBossForCheat());
+    }
+
     for (int stage = 1; stage <= 3; ++stage)
     {
         scene.m_stage = stage;
