@@ -26,6 +26,7 @@ public:
 private:
     friend void CheckGameplay();
     void SetPose(int row);
+    float FireVolley(BulletManager& bullets, float playerX, float playerY) const;
     BossType m_type;
     double m_animationSeconds{};
     float m_poseSeconds{};
@@ -33,9 +34,8 @@ private:
     float m_hurtSeconds{};
     float m_castSeconds{};
     float m_shotTimer{0.85F};
-    float m_ringAngle{};
+    int m_volleyIndex{};
     int m_pose{7};
-    bool m_aimNextRing{};
     bool m_phaseTwo{};
     bool m_defeating{};
 };

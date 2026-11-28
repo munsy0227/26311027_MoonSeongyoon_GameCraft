@@ -5,6 +5,44 @@
 #include <cmath>
 #include <numbers>
 
+namespace
+{
+    void AddOrbRing(BulletManager& bullets, float x, float y, int count, float degrees, float speed)
+    {
+        constexpr float RadiansPerDegree = std::numbers::pi_v<float> / 180.0F;
+        for (int i = 0; i < count; ++i)
+        {
+            const float angle = (degrees + 360.0F * i / count) * RadiansPerDegree;
+            GameBullet bullet{x, y, std::cos(angle) * speed, std::sin(angle) * speed, BulletTeam::Enemy};
+            bullet.orb = true;
+            bullets.Add(bullet);
+        }
+    }
+
+    void AddMoonLanes(BulletManager& bullets, float x, float y, bool phaseTwo, bool towardRight)
+    {
+        const int laneCount = phaseTwo ? 19 : 15;
+        const int middleLane = laneCount / 2;
+        const int gapLane = middleLane + (towardRight ? 2 : -2);
+        const float spacing = phaseTwo ? 24.0F : 31.0F;
+        const float speed = phaseTwo ? 220.0F : 168.0F;
+        const float offset = towardRight ? 48.0F : -48.0F;
+        const float laneCenter = 240.0F + (phaseTwo ? offset : 0.0F);
+        const float dy = 520.0F - y;
+        // Aim through slots on the lower playfield, leaving the gap visible as the fan opens.
+        for (int lane = 0; lane < laneCount; ++lane)
+        {
+            if (std::abs(lane - gapLane) <= 1)
+                continue;
+            const float dx = laneCenter + (lane - middleLane) * spacing - x;
+            const float scale = speed / std::hypot(dx, dy);
+            GameBullet bullet{x, y, dy * scale, dx * scale, BulletTeam::Enemy};
+            bullet.orb = true;
+            bullets.Add(bullet);
+        }
+    }
+}
+
 GameBossMob::GameBossMob(BossType type) : m_type(type)
 {
     m_x = 240.0F;
@@ -58,6 +96,109 @@ void GameBossMob::UpdatePresentation(float seconds)
         SetPose(0);
 }
 
+float GameBossMob::FireVolley(BulletManager& bullets, float playerX, float playerY) const
+{
+    const int attacksPerRound = m_phaseTwo ? 3 : 2;
+    const int attack = m_volleyIndex % attacksPerRound;
+    const int round = m_volleyIndex / attacksPerRound;
+    const bool firstAttack = attack == 0;
+    const bool areaAttack = firstAttack == m_phaseTwo;
+    const bool towardRight = round % 2 != 0;
+    constexpr float EmitterClearance = Radius + 14.0F;
+    const bool canFire = std::hypot(playerX - m_x, playerY - m_y) >= EmitterClearance;
+    const auto fan = [&](float targetX, float targetY, int count, float step, float speed, bool needle = false)
+    {
+        if (canFire)
+        {
+            if (std::hypot(targetX - m_x, targetY - m_y) <= 0.001F)
+            {
+                targetY = m_y + 1.0F;
+            }
+            bullets.AddAimedFan(m_x, m_y, targetX, targetY, count, step, speed, needle);
+        }
+    };
+
+    if (m_phaseTwo && attack == 2)
+    {
+        if (m_type == BossType::Lillian)
+        {
+            fan(m_x + (towardRight ? 132.0F : -132.0F), m_y + 250.0F, 13, 5.5F, 150.0F);
+            return 0.46F;
+        }
+        if (m_type == BossType::Vivian)
+        {
+            const std::size_t first = bullets.Count();
+            fan(playerX + (towardRight ? 55.0F : -55.0F), playerY, 11, 10.0F, 95.0F);
+            for (std::size_t i = first; i < bullets.Count(); ++i)
+            {
+                bullets.Bullets()[i].orb = true;
+            }
+            return 0.53F;
+        }
+
+        const float leftReach = towardRight ? 164.0F : 105.0F;
+        const float rightReach = towardRight ? 105.0F : 164.0F;
+        fan(m_x - leftReach, m_y + 260.0F, 7, 7.0F, 202.0F, true);
+        fan(m_x + rightReach, m_y + 260.0F, 7, 7.0F, 202.0F, true);
+        return 0.40F;
+    }
+
+    if (m_type == BossType::Lillian)
+    {
+        if (areaAttack)
+        {
+            if (canFire)
+            {
+                const float rotation = static_cast<float>(round) * (m_phaseTwo ? 4.0F : 7.0F);
+                AddOrbRing(bullets, m_x, m_y, m_phaseTwo ? 24 : 12, rotation,
+                           m_phaseTwo ? 138.0F : 115.0F);
+            }
+            return m_phaseTwo ? 0.64F : 1.02F;
+        }
+        fan(playerX, playerY, m_phaseTwo ? 9 : 7, 8.0F, m_phaseTwo ? 178.0F : 155.0F);
+        return m_phaseTwo ? 0.84F : 0.68F;
+    }
+
+    if (m_type == BossType::Vivian)
+    {
+        if (m_phaseTwo)
+        {
+            if (firstAttack)
+            {
+                fan(playerX + 126.0F, playerY, 7, 8.0F, 158.0F, true);
+                fan(playerX - 126.0F, playerY, 7, 8.0F, 158.0F, true);
+                return 0.74F;
+            }
+            fan(playerX, playerY, 5, 7.0F, 205.0F);
+            return 0.52F;
+        }
+        if (firstAttack)
+        {
+            fan(playerX, playerY, 5, 6.0F, 163.0F, true);
+            return 0.54F;
+        }
+        fan(playerX + (towardRight ? -72.0F : 72.0F), playerY, 5, 13.0F, 144.0F);
+        return 0.83F;
+    }
+
+    if (areaAttack)
+    {
+        if (canFire)
+        {
+            AddMoonLanes(bullets, m_x, m_y, m_phaseTwo, towardRight);
+        }
+        return m_phaseTwo ? 0.70F : 0.90F;
+    }
+    if (m_phaseTwo)
+    {
+        fan(playerX, playerY, 11, 7.0F, 218.0F, true);
+        fan(playerX + (towardRight ? 80.0F : -80.0F), playerY, 6, 13.0F, 192.0F);
+        return 0.42F;
+    }
+    fan(playerX, playerY, 7, 9.0F, 180.0F, true);
+    return 0.70F;
+}
+
 void GameBossMob::Update(float seconds, BulletManager& bullets, float playerX, float playerY)
 {
     if (Dead() || m_defeating)
@@ -73,61 +214,8 @@ void GameBossMob::Update(float seconds, BulletManager& bullets, float playerX, f
     m_shotTimer -= seconds;
     while (m_shotTimer <= 0.000001F)
     {
-        if (m_type == BossType::Lillian)
-        {
-            if (!m_phaseTwo)
-                bullets.AddAimedFan(m_x, m_y, playerX, playerY, 7, 8.0F, 155.0F);
-            else
-            {
-                for (int i = 0; i < 36; ++i)
-                {
-                    const float angle = m_ringAngle + 2.0F * std::numbers::pi_v<float> * i / 36;
-                    GameBullet bullet{m_x, m_y, std::sin(angle) * 125.0F,
-                                      std::cos(angle) * 125.0F, BulletTeam::Enemy};
-                    bullet.orb = true;
-                    bullets.Add(bullet);
-                }
-                if (m_aimNextRing)
-                    bullets.AddAimedFan(m_x, m_y, playerX, playerY, 5, 8.0F, 175.0F);
-                m_aimNextRing = !m_aimNextRing;
-                m_ringAngle = std::fmod(m_ringAngle + std::numbers::pi_v<float> / 30.0F,
-                                       2.0F * std::numbers::pi_v<float>);
-            }
-            m_shotTimer += m_phaseTwo ? 1.0F : 0.85F;
-        }
-        else if (m_type == BossType::Vivian)
-        {
-            if (!m_phaseTwo)
-                bullets.AddAimedFan(m_x, m_y, playerX, playerY, 5, 6.0F, 155.0F, true);
-            else
-            {
-                bullets.AddAimedFan(m_x - 72.0F, m_y, playerX, playerY, 5, 8.0F, 145.0F, true);
-                bullets.AddAimedFan(m_x + 72.0F, m_y, playerX, playerY, 5, 8.0F, 145.0F, true);
-            }
-            m_shotTimer += m_phaseTwo ? 1.15F : 0.65F;
-        }
-        else
-        {
-            const float gap = 0.6F * std::sin(m_ringAngle);
-            const int count = m_phaseTwo ? 36 : 6;
-            for (int i = 0; i < count; ++i)
-            {
-                // Seven adjacent slots leave a traversable 70-degree opening.
-                if (m_phaseTwo && std::abs(i - 18) <= 3)
-                    continue;
-                const float angle = m_phaseTwo
-                    ? gap + 2.0F * std::numbers::pi_v<float> * (i - 18) / count
-                    : m_ringAngle + 2.0F * std::numbers::pi_v<float> * i / count;
-                GameBullet bullet{m_x, m_y, std::cos(angle) * 125.0F,
-                                  std::sin(angle) * 125.0F, BulletTeam::Enemy};
-                bullet.orb = m_phaseTwo;
-                bullet.needle = !m_phaseTwo;
-                bullets.Add(bullet);
-            }
-            m_ringAngle = std::fmod(m_ringAngle + std::numbers::pi_v<float> / (m_phaseTwo ? 8.0F : 18.0F),
-                                   2.0F * std::numbers::pi_v<float>);
-            m_shotTimer += m_phaseTwo ? 1.15F : 0.28F;
-        }
+        m_shotTimer += FireVolley(bullets, playerX, playerY);
+        m_volleyIndex = (m_volleyIndex + 1) % (m_phaseTwo ? 12 : 8);
         // Finish the cast once; overlapping volleys and hits must not rewind its frames.
         if (m_castSeconds <= 0.0F)
         {
@@ -151,7 +239,7 @@ bool GameBossMob::AdvancePhase(BulletManager& bullets)
         return false;
     m_phaseTwo = true;
     m_shotTimer = 1.0F;
-    m_ringAngle = 0.0F;
+    m_volleyIndex = 0;
     bullets.ClearEnemy();
     return true;
 }

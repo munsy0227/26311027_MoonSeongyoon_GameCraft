@@ -621,51 +621,6 @@ void CheckGameplay()
     moving = GameBossMob{};
     assert(almostEqual(moving.X(), 240) && almostEqual(moving.Y(), 144));
 
-    GameBossMob boss;
-    BulletManager bossBullets;
-    boss.Update(0.85F, bossBullets, 96, 520);
-    assert(bossBullets.Count() == 7 && aimedAt(bossBullets.Bullets()[3], 96, 520, 155));
-    for (const auto& bullet : bossBullets.Bullets()) assert(hasSpeed(bullet, 155));
-    bossBullets.Add({240, 300, 0});
-    boss.Damage(250);
-    assert(boss.AdvancePhase(bossBullets) && boss.PhaseTwo());
-    assert(bossBullets.Count() == 1 && !boss.AdvancePhase(bossBullets));
-    boss.Update(0.99F, bossBullets, 384, 520);
-    assert(bossBullets.Count() == 1);
-    boss.Update(0.01F, bossBullets, 384, 520);
-    assert(bossBullets.Count() == 37);
-    const GameBullet firstRing = bossBullets.Bullets()[1];
-    boss.Update(1.0F, bossBullets, 384, 520);
-    assert(bossBullets.Count() == 78);
-    const auto& secondRing = bossBullets.Bullets()[37];
-    assert(almostEqual(std::atan2(secondRing.velocityY, secondRing.velocityX)
-                     - std::atan2(firstRing.velocityY, firstRing.velocityX),
-                       std::numbers::pi_v<float> / 30.0F));
-    assert(std::count_if(bossBullets.Bullets().begin(), bossBullets.Bullets().end(),
-        [](const GameBullet& bullet) { return bullet.team == BulletTeam::Enemy && bullet.orb; }) == 72);
-    assert(aimedAt(bossBullets.Bullets()[75], 384, 520, 175));
-    for (std::size_t i = 1; i < bossBullets.Count(); ++i)
-        assert(hasSpeed(bossBullets.Bullets()[i], i < 73 ? 125.0F : 175.0F));
-    boss.Damage(250);
-    assert(boss.Dead() && !boss.AdvancePhase(bossBullets));
-    boss.Update(2, bossBullets, 384, 520);
-    assert(bossBullets.Count() == 78);
-    GameBossMob boss30;
-    GameBossMob boss60;
-    BulletManager bossShots30;
-    BulletManager bossShots60;
-    for (int i = 0; i < 90; ++i) boss30.Update(1.0F / 30, bossShots30, 96, 520);
-    for (int i = 0; i < 180; ++i) boss60.Update(1.0F / 60, bossShots60, 96, 520);
-    assert(bossShots30.Count() == 21 && bossShots60.Count() == 21);
-    assert(almostEqual(boss30.X(), boss60.X()) && almostEqual(boss30.Y(), boss60.Y()));
-    boss30.Damage(250);
-    boss60.Damage(250);
-    assert(boss30.AdvancePhase(bossShots30) && boss60.AdvancePhase(bossShots60));
-    for (int i = 0; i < 93; ++i) boss30.Update(1.0F / 30, bossShots30, 384, 520);
-    for (int i = 0; i < 186; ++i) boss60.Update(1.0F / 60, bossShots60, 384, 520);
-    assert(bossShots30.Count() == 113 && bossShots60.Count() == 113);
-    assert(almostEqual(boss30.X(), boss60.X()) && almostEqual(boss30.Y(), boss60.Y()));
-
     waves(scene);
     scene.m_stagePhase = ScenePlay::StagePhase::Boss;
     scene.Tick(0.4F, 0, 0, false, false);
@@ -788,47 +743,174 @@ void CheckGameplay()
         assert(scene.m_player.Health() == 3 && scene.m_player.Bombs() == 3 && scene.m_player.PowerPoints() == 0);
     }
 
-    for (BossType type : {BossType::Vivian, BossType::Eleanor})
     {
-        GameBossMob first(type);
-        GameBossMob second(type);
-        BulletManager shots30;
-        BulletManager shots60;
-        for (int i = 0; i < 90; ++i) first.Update(1.0F / 30, shots30, 96, 520);
-        for (int i = 0; i < 180; ++i) second.Update(1.0F / 60, shots60, 96, 520);
-        assert(shots30.Count() > 0 && shots30.Count() == shots60.Count());
-        assert(almostEqual(first.X(), second.X()) && almostEqual(first.Y(), second.Y()));
-        for (const auto& shot : shots30.Bullets())
+        const auto updateBoss = [&](GameBossMob& boss, float seconds, BulletManager& shots, float playerX, float playerY)
         {
-            assert(hasSpeed(shot, type == BossType::Vivian ? 155.0F : 125.0F));
-            assert(shot.needle && !shot.orb);
-        }
-        first.Damage(250);
-        assert(first.AdvancePhase(shots30) && first.PhaseTwo());
-        assert(shots30.Count() == 0 && !first.AdvancePhase(shots30));
-        first.Update(1.0F, shots30, 384, 520);
-        assert(shots30.Count() == (type == BossType::Vivian ? 10 : 29));
-        for (const auto& shot : shots30.Bullets())
+            const auto first = shots.Count();
+            boss.Update(seconds, shots, playerX, playerY);
+            for (auto i = first; i < shots.Count(); ++i)
+            {
+                const auto& shot = shots.Bullets()[i];
+                assert(shot.team == BulletTeam::Enemy);
+                assert(almostEqual(shot.x, boss.X()) && almostEqual(shot.y, boss.Y()));
+            }
+        };
+        const auto checkVolley = [&](const BulletManager& shots, std::size_t first, std::size_t count,
+                                     float speed, bool needle, bool orb)
         {
-            assert(hasSpeed(shot, type == BossType::Vivian ? 145.0F : 125.0F));
-            if (type == BossType::Vivian)
-                assert(shot.needle);
+            assert(first + count <= shots.Count());
+            for (std::size_t i = first; i < first + count; ++i)
+            {
+                const auto& shot = shots.Bullets()[i];
+                assert(shot.team == BulletTeam::Enemy && shot.needle == needle && shot.orb == orb);
+                assert(hasSpeed(shot, speed));
+            }
+        };
+        const auto checkMoonRow = [&](const BulletManager& shots, std::size_t first, bool phaseTwo, bool right)
+        {
+            const int lanes = phaseTwo ? 19 : 15;
+            const int gap = lanes / 2 + (right ? 2 : -2);
+            const float center = phaseTwo ? (right ? 288.0F : 192.0F) : 240.0F;
+            for (int lane = 0; lane < lanes; ++lane)
+            {
+                if (std::abs(lane - gap) <= 1)
+                    continue;
+                const auto& shot = shots.Bullets()[first++];
+                assert(shot.team == BulletTeam::Enemy && shot.orb && !shot.needle);
+                const float laneX = center + (lane - lanes / 2) * (phaseTwo ? 24.0F : 31.0F);
+                assert(aimedAt(shot, laneX, 520, phaseTwo ? 220.0F : 168.0F));
+            }
+        };
+
+        for (BossType type : {BossType::Lillian, BossType::Vivian, BossType::Eleanor})
+        {
+            GameBossMob boss(type);
+            BulletManager shots;
+            updateBoss(boss, 0.84F, shots, 96, 520);
+            assert(shots.Count() == 0);
+            updateBoss(boss, 0.01F, shots, 96, 520);
+            if (type == BossType::Lillian)
+            {
+                assert(shots.Count() == 7 && aimedAt(shots.Bullets()[3], 96, 520, 155));
+                checkVolley(shots, 0, 7, 155, false, false);
+                updateBoss(boss, 0.68F, shots, 96, 520);
+                assert(shots.Count() == 19);
+                checkVolley(shots, 7, 12, 115, false, true);
+            }
+            else if (type == BossType::Vivian)
+            {
+                assert(shots.Count() == 5 && aimedAt(shots.Bullets()[2], 96, 520, 163));
+                checkVolley(shots, 0, 5, 163, true, false);
+                updateBoss(boss, 0.54F, shots, 96, 520);
+                assert(shots.Count() == 10 && aimedAt(shots.Bullets()[7], 168, 520, 144));
+                checkVolley(shots, 5, 5, 144, false, false);
+            }
             else
             {
-                // The initial ring leaves a contiguous passage around the downward axis.
-                const float angle = std::atan2(shot.velocityX, shot.velocityY);
-                assert(std::abs(angle) >= 39.9F * std::numbers::pi_v<float> / 180.0F);
+                assert(shots.Count() == 7 && aimedAt(shots.Bullets()[3], 96, 520, 180));
+                checkVolley(shots, 0, 7, 180, true, false);
+                updateBoss(boss, 0.70F, shots, 96, 520);
+                assert(shots.Count() == 19);
+                checkMoonRow(shots, 7, false, false);
+                updateBoss(boss, 0.90F, shots, 96, 520);
+                updateBoss(boss, 0.70F, shots, 96, 520);
+                assert(shots.Count() == 38);
+                checkMoonRow(shots, 26, false, true);
+            }
+
+            shots.Add({240, 300, 0});
+            boss.Damage(GameBossMob::MaxHealth / 2);
+            assert(boss.AdvancePhase(shots) && boss.PhaseTwo());
+            assert(shots.Count() == 1 && shots.Bullets()[0].team == BulletTeam::Player);
+            assert(!boss.AdvancePhase(shots));
+            updateBoss(boss, 0.99F, shots, 384, 520);
+            assert(shots.Count() == 1);
+            updateBoss(boss, 0.01F, shots, 384, 520);
+            if (type == BossType::Lillian)
+            {
+                assert(shots.Count() == 25);
+                checkVolley(shots, 1, 24, 138, false, true);
+                updateBoss(boss, 0.64F, shots, 384, 520);
+                assert(shots.Count() == 34 && aimedAt(shots.Bullets()[29], 384, 520, 178));
+                checkVolley(shots, 25, 9, 178, false, false);
+                updateBoss(boss, 0.84F, shots, 384, 520);
+                assert(shots.Count() == 47);
+                checkVolley(shots, 34, 13, 150, false, false);
+                assert(aimedAt(shots.Bullets()[40], boss.X() - 132, boss.Y() + 250, 150));
+                updateBoss(boss, 0.46F, shots, 384, 520);
+                assert(shots.Count() == 71);
+            }
+            else if (type == BossType::Vivian)
+            {
+                assert(shots.Count() == 15);
+                assert(aimedAt(shots.Bullets()[4], 510, 520, 158));
+                assert(aimedAt(shots.Bullets()[11], 258, 520, 158));
+                checkVolley(shots, 1, 14, 158, true, false);
+                updateBoss(boss, 0.74F, shots, 384, 520);
+                assert(shots.Count() == 20);
+                checkVolley(shots, 15, 5, 205, false, false);
+                updateBoss(boss, 0.52F, shots, 384, 520);
+                assert(shots.Count() == 31);
+                checkVolley(shots, 20, 11, 95, false, true);
+                assert(aimedAt(shots.Bullets()[25], 329, 520, 95));
+                updateBoss(boss, 0.53F, shots, 384, 520);
+                assert(shots.Count() == 45);
+            }
+            else
+            {
+                assert(shots.Count() == 17);
+                checkMoonRow(shots, 1, true, false);
+                updateBoss(boss, 0.70F, shots, 384, 520);
+                assert(shots.Count() == 34 && aimedAt(shots.Bullets()[22], 384, 520, 218));
+                checkVolley(shots, 17, 11, 218, true, false);
+                checkVolley(shots, 28, 6, 192, false, false);
+                updateBoss(boss, 0.42F, shots, 384, 520);
+                assert(shots.Count() == 48);
+                checkVolley(shots, 34, 14, 202, true, false);
+                assert(aimedAt(shots.Bullets()[37], boss.X() - 105, boss.Y() + 260, 202));
+                assert(aimedAt(shots.Bullets()[44], boss.X() + 164, boss.Y() + 260, 202));
+                updateBoss(boss, 0.40F, shots, 384, 520);
+                assert(shots.Count() == 64);
+                checkMoonRow(shots, 48, true, true);
+            }
+            const auto count = shots.Count();
+            boss.Damage(GameBossMob::MaxHealth / 2);
+            boss.BeginDefeat();
+            assert(boss.Dead() && !boss.AdvancePhase(shots));
+            updateBoss(boss, 10, shots, 240, 520);
+            boss.UpdatePresentation(2);
+            assert(shots.Count() == count);
+
+            GameBossMob close(type);
+            BulletManager closeShots;
+            close.Damage(GameBossMob::MaxHealth / 2);
+            assert(close.AdvancePhase(closeShots));
+            GameBossMob preview = close;
+            updateBoss(preview, 1.0F, closeShots, 240, 520);
+            assert(closeShots.Count() > 0);
+            closeShots.Clear();
+            updateBoss(close, 1.0F, closeShots, preview.X(), preview.Y());
+            assert(closeShots.Count() == 0);
+
+            for (bool phaseTwo : {false, true})
+            {
+                GameBossMob boss30(type);
+                GameBossMob boss60(type);
+                BulletManager shots30;
+                BulletManager shots60;
+                if (phaseTwo)
+                {
+                    boss30.Damage(GameBossMob::MaxHealth / 2);
+                    boss60.Damage(GameBossMob::MaxHealth / 2);
+                    assert(boss30.AdvancePhase(shots30) && boss60.AdvancePhase(shots60));
+                }
+                for (int frame = 0; frame < 141; ++frame) updateBoss(boss30, 1.0F / 30, shots30, 240, 520);
+                for (int frame = 0; frame < 282; ++frame) updateBoss(boss60, 1.0F / 60, shots60, 240, 520);
+                assert(shots30.Count() > 0 && shots30.Count() == shots60.Count());
+                assert(almostEqual(boss30.X(), boss60.X()) && almostEqual(boss30.Y(), boss60.Y()));
             }
         }
-        const auto count = shots30.Count();
-        first.Damage(250);
-        first.BeginDefeat();
-        assert(first.Dead() && !first.AdvancePhase(shots30));
-        first.Update(10, shots30, 240, 520);
-        first.UpdatePresentation(2);
-        assert(shots30.Count() == count);
     }
-
 
     // Rapid damage still applies, but cannot restart or interrupt the cast animation.
     for (BossType type : {BossType::Lillian, BossType::Vivian, BossType::Eleanor})
