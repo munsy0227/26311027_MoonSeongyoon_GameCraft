@@ -1,0 +1,228 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="GameProgress" Collapsed="true">
+    <Position X="14.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAAIgAAAAAQAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>GameProgress.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="App" Collapsed="true">
+    <Position X="14.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>GARAAAAAIIIAFQAAAFAACAQAFABAgAAAJxgSAAAhCgI=</HashCode>
+      <FileName>App.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameResources" Collapsed="true">
+    <Position X="16" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAEAAgAABAAAAgAAAAAAAAgHACBAAAAgAAADAACDAEA=</HashCode>
+      <FileName>GameResources.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BulletManager" Collapsed="true">
+    <Position X="16" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAYAgACAAAAAAAAAAACAAAQIAAAAAAAAABAAAERAAAA=</HashCode>
+      <FileName>BulletManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameBossMob" Collapsed="true">
+    <Position X="9.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQMICCAACAASCEAASCQAgIQBACAAAAAAFAAABCAAIA=</HashCode>
+      <FileName>GameBossMob.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameCharacter" Collapsed="true">
+    <Position X="8.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAACACAAAAAIAAAAAAAAQAAQIAAAAAAAAAACAAAYAA=</HashCode>
+      <FileName>GameCharacter.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameInput" Collapsed="true">
+    <Position X="17.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AEQAAAgAAAACAIAkBAAQAAAAAEAAAAAEAAACAAAGKAQ=</HashCode>
+      <FileName>GameInput.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameMob" Collapsed="true">
+    <Position X="5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQIIiBAAAAAAAAAIACAAAIAAEAAAAAAARAAAAAAAAA=</HashCode>
+      <FileName>GameMob.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameNpc" Collapsed="true">
+    <Position X="7.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>GameNpc.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GamePlayer" Collapsed="true">
+    <Position X="11.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAUoBCDAAAAwCCCAAADAIAAAAEBBAAADgDAIAAABIBA=</HashCode>
+      <FileName>GamePlayer.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameScene" Collapsed="true">
+    <Position X="8.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAEBAAAAAAFAAAAABAAAAAABACCAAAAAA=</HashCode>
+      <FileName>GameScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GraphicEngine" Collapsed="true">
+    <Position X="17.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAAAAAAAAAAAAAABAAAAAABgCAAAAAAI=</HashCode>
+      <FileName>GraphicEngine.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SceneBegin" Collapsed="true">
+    <Position X="9.5" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QAQAAAAAAAAAAAgAAAAAAAAAAAAAAAAAABACAAAAAAA=</HashCode>
+      <FileName>SceneBegin.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SceneLobby" Collapsed="true">
+    <Position X="11.75" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQCAAAAAAA=</HashCode>
+      <FileName>SceneLobby.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ScenePlay" Collapsed="true">
+    <Position X="5" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACZCkAABAAADBACQAACEggQQAABIKACgJBgDACUEwAw=</HashCode>
+      <FileName>ScenePlay.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ScenePlayResult" Collapsed="true">
+    <Position X="7.25" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABACAAAAAAA=</HashCode>
+      <FileName>ScenePlayResult.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Struct Name="`anonymous-namespace'::MobDefinition" Collapsed="true">
+    <Position X="14.25" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAEAABAAAAACAECAAAQAAAAAgAAQAAEg=</HashCode>
+      <FileName>GameMob.cpp</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="`anonymous-namespace'::DialogueLine" Collapsed="true">
+    <Position X="14.25" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAACAAAAAAAAABAAAAAIAAAAAA=</HashCode>
+      <FileName>ScenePlay.cpp</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="`anonymous-namespace'::SpeakerInfo" Collapsed="true">
+    <Position X="16" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAABA=</HashCode>
+      <FileName>ScenePlay.cpp</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="StageSpawn" Collapsed="true">
+    <Position X="16" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAABAAAAAAAA=</HashCode>
+      <FileName>GameStage.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="StageDefinition" Collapsed="true">
+    <Position X="17.75" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAFEAAAAAAAAEABAAAEAAAAAAAAAAAAJAA=</HashCode>
+      <FileName>GameStage.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="StageResult" Collapsed="true">
+    <Position X="14.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAAAAAAQAAAAAAAIAAAAAAAACAAAAAQAAAAAAAA=</HashCode>
+      <FileName>App.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="GameBullet" Collapsed="true">
+    <Position X="16" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAiAACAAAgAAAAAAAAAAAgCEQAAAAAARgIAAAAAA=</HashCode>
+      <FileName>GameBullet.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="GameTime" Collapsed="true">
+    <Position X="17.75" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AARAAAAAAAEAAAAAAAAAAAACAAAAAAAAAAACAAAAAAA=</HashCode>
+      <FileName>GameTime.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Enum Name="`anonymous-namespace'::Speaker" Collapsed="true">
+    <Position X="16" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAEAAg=</HashCode>
+      <FileName>ScenePlay.cpp</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="BossType" Collapsed="true">
+    <Position X="14.25" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAg=</HashCode>
+      <FileName>GameStage.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ImageId" Collapsed="true">
+    <Position X="16" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>GIAQYQdCAAAEAMAAAAQAQAQkBAAMChIIBQAoAgBVBAg=</HashCode>
+      <FileName>GameResources.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="SoundId" Collapsed="true">
+    <Position X="14.25" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AEAAIAAAIAAAIIAAQAIAAAwAAAgIAAAABQCAAABABAA=</HashCode>
+      <FileName>GameResources.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="FontStyle" Collapsed="true">
+    <Position X="17.75" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAEAAAAABAAQAAAAAAAAACAAAACAAAAA=</HashCode>
+      <FileName>GameResources.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="BulletTeam" Collapsed="true">
+    <Position X="16" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAA=</HashCode>
+      <FileName>GameBullet.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="MobType" Collapsed="true">
+    <Position X="17.75" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAAAAAIAAAAAAAQAAgAAAAAhIAAAAAQAAAAAA=</HashCode>
+      <FileName>GameMob.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="GAME_PHASE" Collapsed="true">
+    <Position X="14.25" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAgAAAAAAgAAAAAAAAEAAAAEA=</HashCode>
+      <FileName>GameScene.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="맑은 고딕" Size="9" />
+</ClassDiagram>
