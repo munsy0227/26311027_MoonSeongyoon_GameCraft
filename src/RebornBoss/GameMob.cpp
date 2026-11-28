@@ -8,6 +8,9 @@
 
 namespace
 {
+    constexpr int MaxMobHealth = 8;
+    constexpr int MaxDamagePerVolley = 2;
+
     struct MobDefinition
     {
         ImageId image;
@@ -22,17 +25,21 @@ namespace
         bool orb;
     };
     constexpr MobDefinition MobDefinitions[] = {
-        {ImageId::PatrolFairy, 32, 3, 1.4F, 3, 8, 90, 0, false, false},
-        {ImageId::MistFamiliar, 32, 3, 1.6F, 1, 8, 85, 0, false, false},
-        {ImageId::BarrierGuardian, 40, 5, 2.0F, 5, 12, 80, 0, false, false},
-        {ImageId::BloomWisp, 32, 4, 1.25F, 5, 7, 100, 0, false, false},
-        {ImageId::ThornFairy, 40, 6, 1.4F, 3, 9, 105, 14, false, false},
-        {ImageId::LotusImp, 32, 5, 1.3F, 5, 6, 110, 0, false, true},
-        {ImageId::ReedArcher, 40, 6, 1.5F, 3, 7, 115, 18, true, false},
-        {ImageId::PaperFamiliar, 32, 5, 1.2F, 5, 7, 120, 0, true, false},
-        {ImageId::MoonSentinel, 40, 7, 1.3F, 7, 8, 125, 0, false, true}
+        {ImageId::PatrolFairy, 32, 5, 1.4F, 3, 8, 90, 0, false, false},
+        {ImageId::MistFamiliar, 32, 6, 1.6F, 1, 8, 85, 0, false, false},
+        {ImageId::BarrierGuardian, 40, 8, 2.0F, 5, 12, 80, 0, false, false},
+        {ImageId::BloomWisp, 32, 7, 1.25F, 5, 7, 100, 0, false, false},
+        {ImageId::ThornFairy, 40, 8, 1.4F, 3, 9, 105, 14, false, false},
+        {ImageId::LotusImp, 32, 8, 1.3F, 5, 6, 110, 0, false, true},
+        {ImageId::ReedArcher, 40, 7, 1.5F, 3, 7, 115, 18, true, false},
+        {ImageId::PaperFamiliar, 32, 6, 1.2F, 5, 7, 120, 0, true, false},
+        {ImageId::MoonSentinel, 40, 8, 1.3F, 7, 8, 125, 0, false, true}
     };
     static_assert(std::size(MobDefinitions) == static_cast<size_t>(MobType::MoonSentinel) + 1);
+    static_assert(std::all_of(std::begin(MobDefinitions), std::end(MobDefinitions), [](const MobDefinition& mob)
+    {
+        return mob.health > 2 * MaxDamagePerVolley && mob.health <= MaxMobHealth;
+    }));
 
     const MobDefinition& Definition(MobType type)
     {
@@ -47,6 +54,26 @@ GameMob::GameMob(float x, MobType type) : m_type(type), m_spawnX(x)
     m_y = -20.0F;
     m_health = definition.health;
     m_shotTimer = definition.interval;
+}
+
+int GameMob::DamageFromShot(const GameBullet& shot)
+{
+    if (shot.volley == 0)
+    {
+        return Damage(shot.damage);
+    }
+
+    // Pellets from one shot can reach the same enemy in different frames.
+    const auto used = std::count(m_damageVolleys.begin(), m_damageVolleys.end(), shot.volley);
+    const int remaining = MaxDamagePerVolley - static_cast<int>(used);
+    if (remaining <= 0)
+    {
+        return 0;
+    }
+
+    const int applied = Damage(std::min(shot.damage, remaining));
+    m_damageVolleys.insert(m_damageVolleys.end(), applied, shot.volley);
+    return applied;
 }
 
 int GameMob::CellSize() const
@@ -112,6 +139,8 @@ void GameMob::Update(float seconds, BulletManager& bullets, float playerX, float
     if (Dead() || Outside())
         return;
     const auto& definition = Definition(m_type);
+    const bool targetInFront = playerX >= 0.0F && playerX <= 480.0F
+                            && playerY >= m_y && playerY <= 600.0F;
     m_shotTimer -= seconds;
     while (m_shotTimer <= 0.000001F)
     {
@@ -127,20 +156,21 @@ void GameMob::Update(float seconds, BulletManager& bullets, float playerX, float
         {
             const float sourceX = m_x + (origins == 2
                 ? (origin == 0 ? -definition.originOffset : definition.originOffset) : 0.0F);
-            const float dx = playerX - sourceX;
-            const float dy = playerY - sourceY;
-            if (!stationary || m_y < 0.0F || sourceX < 0.0F || sourceX > 480.0F
-                || sourceY < 0.0F || sourceY > 600.0F
-                || dy <= 0.0F || dx * dx + dy * dy < 96.0F * 96.0F)
+            if (!stationary || !targetInFront || m_y < 0.0F || sourceX < 0.0F || sourceX > 480.0F
+                || sourceY < 0.0F || sourceY > 600.0F)
+            {
                 continue;
+            }
+            const bool overlappingTarget = std::hypot(playerX - sourceX, playerY - sourceY) <= 0.001F;
             const size_t first = bullets.Count();
-            bullets.AddAimedFan(sourceX, sourceY, playerX, playerY,
+            bullets.AddAimedFan(sourceX, sourceY, overlappingTarget ? sourceX : playerX,
+                                overlappingTarget ? sourceY + 1.0F : playerY,
                                 definition.count, definition.spacing, definition.speed, definition.needle);
             if (definition.orb)
                 for (size_t i = first; i < bullets.Count(); ++i)
                     bullets.Bullets()[i].orb = true;
         }
-        // Unsafe or moving volleys still consume their slot instead of building a burst.
+        // Ineligible volleys still consume their slot instead of building a burst.
         m_shotTimer += definition.interval;
     }
 }

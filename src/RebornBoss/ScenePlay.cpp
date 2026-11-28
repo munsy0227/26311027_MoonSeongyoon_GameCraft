@@ -264,7 +264,7 @@ void ScenePlay::Collide()
                                         mob.X(), mob.Y(), GameMob::Radius))
                 continue;
             bullet.active = false;
-            if (mob.Damage(bullet.damage) > 0 && mob.Dead())
+            if (mob.DamageFromShot(bullet) > 0 && mob.Dead())
             {
                 DropLoot(mob.X(), mob.Y(), std::uniform_int_distribution<int>{0, 99}(m_dropRandom));
                 m_effects.push_back({mob.X(), mob.Y()});

@@ -20,11 +20,15 @@ bool BulletManager::Update(float seconds, bool shooting, float playerX, float pl
     bool fired = false;
     while (m_shotTimer <= 0.000001F)
     {
+        ++m_playerVolley;
         const int level = std::clamp(power, 0, GamePlayer::MaxPower);
         for (int i = -level; i <= level; ++i)
         {
             const float angle = i * 4.0F * std::numbers::pi_v<float> / 180.0F;
-            Add({playerX, playerY - GamePlayer::ShotOffset, -std::cos(angle) * 600.0F, std::sin(angle) * 600.0F});
+            GameBullet bullet{playerX, playerY - GamePlayer::ShotOffset,
+                              -std::cos(angle) * 600.0F, std::sin(angle) * 600.0F};
+            bullet.volley = m_playerVolley;
+            Add(bullet);
         }
         m_shotTimer += 0.12F;
         fired = true;

@@ -211,7 +211,7 @@ void CheckGameplay()
     GameMob patrol;
     BulletManager patrolBullets;
     patrol.Update(1.4F, patrolBullets, 96, 520);
-    assert(patrol.Type() == MobType::Patrol && patrol.Health() == 3);
+    assert(patrol.Type() == MobType::Patrol);
     assert(patrolBullets.Count() == 3);
     assert(patrolBullets.Bullets().front().team == BulletTeam::Enemy);
     assert(aimedAt(patrolBullets.Bullets()[1], 96, 520, 90));
@@ -219,7 +219,7 @@ void CheckGameplay()
     patrol.Update(11);
     assert(patrol.Outside());
     GameMob familiar(240, MobType::Familiar);
-    assert(familiar.Type() == MobType::Familiar && familiar.Health() == 3);
+    assert(familiar.Type() == MobType::Familiar);
     familiar.Update(0.75F);
     assert(almostEqual(familiar.X(), 288) && almostEqual(familiar.Y(), 17.5F));
     familiar.Update(0.75F);
@@ -232,7 +232,7 @@ void CheckGameplay()
     rightEdge.Update(0.75F);
     assert(almostEqual(leftEdge.X(), 32) && almostEqual(rightEdge.X(), 448));
     GameMob guardian(240, MobType::Guardian);
-    assert(guardian.Type() == MobType::Guardian && guardian.Health() == 5);
+    assert(guardian.Type() == MobType::Guardian);
     guardian.Update(1);
     assert(almostEqual(guardian.Y(), 65));
     guardian.Update(1);
@@ -241,7 +241,7 @@ void CheckGameplay()
     assert(almostEqual(guardian.Y(), 150));
     guardian.Update(0.5F);
     assert(almostEqual(guardian.Y(), 192.5F));
-    assert(guardian.Damage(4) == 4 && !guardian.Dead());
+    assert(guardian.Damage(guardian.Health() - 1) > 0 && !guardian.Dead());
     assert(guardian.Damage(1) == 1 && guardian.Dead());
     GameMob stationary(240, MobType::Guardian);
     BulletManager stationaryShots;
@@ -257,17 +257,6 @@ void CheckGameplay()
     for (MobType type : types)
     {
         const float interval = type == MobType::Patrol ? 1.4F : type == MobType::Familiar ? 1.6F : 2.0F;
-        const int count = type == MobType::Patrol ? 3 : type == MobType::Familiar ? 1 : 5;
-        const float speed = type == MobType::Patrol ? 90.0F : type == MobType::Familiar ? 85.0F : 80.0F;
-        GameMob cautious(240, type);
-        BulletManager cautiousBullets;
-        cautious.Update(interval, cautiousBullets, 240, type == MobType::Guardian ? 240.0F : 150.0F);
-        cautious.Update(0.1F, cautiousBullets, 240, 520);
-        assert(cautiousBullets.Count() == 0);
-        cautious.Update(interval - 0.1F, cautiousBullets, 240, 520);
-        assert(cautiousBullets.Count() == static_cast<std::size_t>(count));
-        assert(aimedAt(cautiousBullets.Bullets()[count / 2], 240, 520, speed));
-        for (const auto& bullet : cautiousBullets.Bullets()) assert(hasSpeed(bullet, speed));
         GameMob behind(240, type);
         BulletManager behindBullets;
         behind.Update(interval, behindBullets, 16, 20);
@@ -282,6 +271,93 @@ void CheckGameplay()
         assert(shots30.Count() == static_cast<std::size_t>(expected));
         assert(shots60.Count() == static_cast<std::size_t>(expected));
         assert(almostEqual(mob30.X(), mob60.X()) && almostEqual(mob30.Y(), mob60.Y()));
+    }
+
+    {
+        constexpr struct
+        {
+            MobType type;
+            int health;
+            float interval;
+            float offset;
+            int count;
+            float speed;
+        } enemies[] = {
+            {MobType::Patrol, 5, 1.4F, 0, 3, 90},
+            {MobType::Familiar, 6, 1.6F, 0, 1, 85},
+            {MobType::Guardian, 8, 2.0F, 0, 5, 80},
+            {MobType::BloomWisp, 7, 1.25F, 0, 5, 100},
+            {MobType::ThornFairy, 8, 1.4F, 14, 6, 105},
+            {MobType::LotusImp, 8, 1.3F, 0, 5, 110},
+            {MobType::ReedArcher, 7, 1.5F, 18, 6, 115},
+            {MobType::PaperFamiliar, 6, 1.2F, 0, 5, 120},
+            {MobType::MoonSentinel, 8, 1.3F, 0, 7, 125}
+        };
+        BulletManager maxPower;
+        maxPower.Update(0.01F, true, 240, 520, GamePlayer::MaxPower);
+        assert(maxPower.Count() == 2 * GamePlayer::MaxPower + 1);
+        const auto& playerShot = maxPower.Bullets().front();
+        assert(playerShot.team == BulletTeam::Player && playerShot.damage == 1 && playerShot.volley != 0);
+        for (const auto& pellet : maxPower.Bullets())
+        {
+            assert(pellet.volley == playerShot.volley);
+        }
+
+        GameMob patrolAtMaxPower;
+        GameBullet firstShot = playerShot;
+        for (const auto& pellet : maxPower.Bullets())
+        {
+            patrolAtMaxPower.DamageFromShot(pellet);
+        }
+        assert(patrolAtMaxPower.Health() == 3);
+        maxPower.Update(0.12F, true, 240, 520, GamePlayer::MaxPower);
+        const GameBullet secondShot = maxPower.Bullets().back();
+        assert(secondShot.volley != firstShot.volley);
+        assert(patrolAtMaxPower.DamageFromShot(secondShot) == 1);
+        assert(patrolAtMaxPower.DamageFromShot(firstShot) == 0);
+        assert(patrolAtMaxPower.DamageFromShot(secondShot) == 1);
+        assert(patrolAtMaxPower.DamageFromShot(secondShot) == 0 && patrolAtMaxPower.Health() == 1);
+        maxPower.Update(0.12F, true, 240, 520, GamePlayer::MaxPower);
+        assert(maxPower.Bullets().back().volley != secondShot.volley);
+        assert(patrolAtMaxPower.DamageFromShot(maxPower.Bullets().back()) == 1 && patrolAtMaxPower.Dead());
+
+        for (const auto& enemy : enemies)
+        {
+            GameMob hit(240, enemy.type);
+            assert(hit.Health() == enemy.health);
+            for (int i = 1; i <= enemy.health; ++i)
+            {
+                assert(hit.Damage(firstShot.damage) == 1);
+                assert(hit.Dead() == (i == enemy.health));
+            }
+
+            GameMob preview(240, enemy.type);
+            preview.Update(2 * enemy.interval);
+            const float muzzleY = preview.Y() + preview.RenderSize() * 0.5F;
+            const float muzzleX = preview.X() - enemy.offset;
+            for (float targetY : {muzzleY, preview.Y() + 1.0F})
+            {
+                GameMob close(240, enemy.type);
+                BulletManager closeShots;
+                close.Update(enemy.interval, closeShots, 240, -1000);
+                close.Update(enemy.interval - 0.1F, closeShots, muzzleX, targetY);
+                assert(closeShots.Count() == 0);
+                close.Update(0.1F, closeShots, muzzleX, targetY);
+                assert(closeShots.Count() == static_cast<std::size_t>(enemy.count));
+                for (int i = 0; i < enemy.count; ++i)
+                {
+                    const auto& shot = closeShots.Bullets()[i];
+                    assert(shot.team == BulletTeam::Enemy && hasSpeed(shot, enemy.speed));
+                    const bool rightOrigin = i >= enemy.count / 2;
+                    assert(almostEqual(shot.x, close.X() + (rightOrigin ? enemy.offset : -enemy.offset)));
+                }
+                if (targetY == muzzleY)
+                {
+                    const auto& center = closeShots.Bullets()[enemy.offset > 0 ? 1 : enemy.count / 2];
+                    assert(almostEqual(center.velocityX, 0) && almostEqual(center.velocityY, enemy.speed));
+                }
+            }
+        }
     }
 
     ScenePlay scene;
@@ -379,7 +455,7 @@ void CheckGameplay()
     waves(scene);
     GameMob target(240);
     target.Update(2);
-    target.Damage(2);
+    target.Damage(target.Health() - 1);
     scene.m_mobs.push_back(target);
     scene.m_mobs.push_back(target);
     scene.m_bullets.Add({240, target.Y(), 0});
@@ -403,7 +479,7 @@ void CheckGameplay()
     waves(scene);
     GameMob fastTarget(240);
     fastTarget.Update(260.0F / 60.0F);
-    fastTarget.Damage(2);
+    fastTarget.Damage(fastTarget.Health() - 1);
     scene.m_mobs.push_back(fastTarget);
     scene.m_bullets.Add({240, 300, -600});
     scene.Tick(0.2F, 0, 0, false, false);
@@ -789,7 +865,7 @@ void CheckGameplay()
     assert(hurtBoss.m_hurtSeconds == 0 && hurtBoss.m_pose != 4);
 
     {
-        // New enemies keep time-based movement, consume unsafe volleys, and leave usable space.
+        // Stage-specific enemies keep their movement and cadence, and fire from visible positions.
         constexpr MobType additions[] = {
             MobType::BloomWisp, MobType::ThornFairy, MobType::LotusImp,
             MobType::ReedArcher, MobType::PaperFamiliar, MobType::MoonSentinel
@@ -803,7 +879,7 @@ void CheckGameplay()
             GameMob mob60(240, type);
             BulletManager shots30;
             BulletManager shots60;
-            assert(mob30.Health() > 3 && mob30.CellSize() == (index % 2 == 0 ? 32 : 40));
+            assert(mob30.CellSize() == (index % 2 == 0 ? 32 : 40));
             for (int frame = 0; frame < 138; ++frame)
             {
                 mob30.Update(1.0F / 30, shots30, 240, 520);
@@ -818,7 +894,7 @@ void CheckGameplay()
                 assert(shot.team == BulletTeam::Enemy && std::isfinite(shot.velocityX) && std::isfinite(shot.velocityY));
                 assert(std::hypot(shot.velocityX, shot.velocityY) >= 99.99F);
                 assert(shot.x >= 0 && shot.x <= 480 && shot.y >= 0 && shot.y <= 600);
-                assert(520 - shot.y > 0 && std::hypot(240 - shot.x, 520 - shot.y) >= 95.99F);
+                assert(520 - shot.y > 0);
             }
 
             GameMob cautious(240, type);
@@ -840,24 +916,6 @@ void CheckGameplay()
             assert(mob30.Damage(mob30.Health()) > 0 && mob30.Dead());
             mob30.Update(20, shots30, 240, 520);
             assert(mob30.X() == deadX && mob30.Y() == deadY && shots30.Count() == deadShots);
-        }
-
-        // Check safety at each hand, rather than only at the center of a paired volley.
-        for (MobType type : {MobType::ThornFairy, MobType::ReedArcher})
-        {
-            const float interval = type == MobType::ThornFairy ? 1.4F : 1.5F;
-            const float offset = type == MobType::ThornFairy ? 14.0F : 18.0F;
-            GameMob preview(240, type);
-            preview.Update(interval * 2);
-            const float targetX = preview.X() - offset - 80;
-            const float targetY = preview.Y() + preview.RenderSize() * 0.5F + 45;
-            GameMob paired(240, type);
-            BulletManager pairedShots;
-            paired.Update(interval, pairedShots, 240, -1000);
-            paired.Update(interval, pairedShots, targetX, targetY);
-            assert(pairedShots.Count() == 3);
-            for (const auto& shot : pairedShots.Bullets())
-                assert(almostEqual(shot.x, paired.X() + offset));
         }
 
         constexpr MobType oldOrder[3][6] = {

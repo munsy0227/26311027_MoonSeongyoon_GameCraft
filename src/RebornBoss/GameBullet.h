@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <cstdint>
 
 enum class BulletTeam { Player, Enemy };
 
@@ -17,6 +18,7 @@ struct GameBullet
     bool active{true};
     bool orb{};
     bool needle{};
+    std::uint64_t volley{};
     void Update(float seconds)
     {
         x += velocityX * seconds;

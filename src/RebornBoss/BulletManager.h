@@ -22,4 +22,5 @@ public:
 private:
     std::vector<GameBullet> m_bullets;
     float m_shotTimer{};
+    std::uint64_t m_playerVolley{};
 };
